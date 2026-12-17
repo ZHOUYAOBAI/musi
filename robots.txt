@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zhouyaobai.github.io/musi/sitemap.xml

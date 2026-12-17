@@ -364,3 +364,31 @@ body.dark-hero .bgm-btn[data-mode="live"] .bgm-bars i{background:var(--wine)}
   .bgm-btn{opacity:.6;transition:opacity .3s}
   .bgm-btn:active,.bgm-btn:focus-visible{opacity:1}
 }
+
+/* 25 · 压密度：章节留白收一档，三人段行当更紧 */
+.sec{padding-block:clamp(52px,5.8vw,86px)}
+.sec-tight{padding-block:clamp(38px,4.2vw,62px)}
+.person{padding-block:clamp(24px,2.6vw,34px)}
+.person-body p{line-height:1.85}
+.person-body p+p{margin-top:10px}
+.person-list li{padding-block:5px;font-size:13px}
+.person-list{margin-top:16px}
+
+/* 26 · 再收一档：五步、FAQ、段落首尾 */
+.flow-step{padding-block:clamp(18px,2.3vw,27px)}
+.faq details>summary{padding-block:16px}
+.faq-cols{gap:0 clamp(24px,3.4vw,56px)}
+.people{margin-top:clamp(26px,3vw,40px)}
+
+/* 27 · 相邻区块的上下留白不叠加 */
+.sec{padding-block:clamp(46px,5.2vw,78px)}
+.sec + .sec{padding-top:clamp(38px,4.4vw,64px)}
+.hero-actions{margin-top:clamp(26px,3.2vw,44px)}
+
+/* 28 · 大标题分两档：章节主标题一档，段落标题降一档 */
+#mode .h1,#faq .h1,#lab .h1,.field-wine .h1{font-size:clamp(29px,3vw,44px);letter-spacing:.03em}
+#mode .h1 + .lead,#faq .h1 + .lead,#lab .h1 + .lead{margin-top:14px}
+
+/* 29 · 最后一档：FAQ 副题与条目贴紧 */
+#faq .h2 + .lead{margin-top:12px}
+.faq details>summary{padding-block:14px}
