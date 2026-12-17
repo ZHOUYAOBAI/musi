@@ -179,3 +179,11 @@ body.dark-hero .nav:not(.is-solid) .nav-cta{
   border:1px solid rgba(244,242,234,.42);
 }
 body.dark-hero .nav:not(.is-solid) .nav-cta:hover{background:rgba(244,242,234,.12);border-color:rgba(244,242,234,.7)}
+
+/* 深底段落里的通用构件（原创段） */
+.field-wine .h1{color:var(--bone)}
+.field-wine .how-c{border-top-color:rgba(244,242,234,.18)}
+.field-wine .how-c h3{color:var(--bone)}
+.field-wine .how-c p{color:rgba(244,242,234,.6)}
+.field-wine .btn-line{color:var(--bone);border-color:rgba(244,242,234,.34)}
+.field-wine .btn-line:hover{background:rgba(244,242,234,.1);border-color:rgba(244,242,234,.62)}
