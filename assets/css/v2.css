@@ -196,3 +196,12 @@ body.dark-hero .nav:not(.is-solid) .nav-cta:hover{background:rgba(244,242,234,.1
 }
 .bgm-btn.is-hint { animation: bgmHint 2.6s ease-out 2; }
 @media (prefers-reduced-motion: reduce) { .bgm-btn.is-hint { animation: none; } }
+
+/* 页脚补充信息：事务性的，不抢 */
+.foot-brand .foot-meta{margin-top:18px;font-size:13px;line-height:1.95;color:rgba(244,242,234,.48)}
+.foot-brand .foot-meta a{color:rgba(244,242,234,.8);border-bottom:1px solid rgba(244,242,234,.22);padding-bottom:1px;transition:color .18s,border-color .18s}
+.foot-brand .foot-meta a:hover{color:var(--bone);border-color:var(--copper-2)}
+
+/* 版权行给右下角声音按钮让位 */
+.foot .foot-bottom{padding-right:110px}
+@media (max-width:640px){.foot .foot-bottom{padding-right:0;padding-bottom:56px}}
