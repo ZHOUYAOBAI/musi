@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 122" role="img" aria-label="MUSI 音乐工作站">
+  <title>MUSI 音乐工作站 · 标志</title>
+  <text x="0" y="82" font-family="'Songti SC','Source Han Serif SC','Noto Serif CJK SC',Songti,serif"
+        font-size="82" fill="#211d19" letter-spacing="9">MUSI</text>
+  <text x="288" y="80" font-family="'PingFang SC','Noto Sans CJK SC',sans-serif"
+        font-size="20" fill="#7a6f63" letter-spacing="4">音乐工作站</text>
+  <g fill="none" stroke="#b87b48" stroke-width="1.7" stroke-linecap="round">
+    <path d="M1 106 L462 101"/>
+    <path d="M1 106 L462 111"/>
+  </g>
+  <circle cx="476" cy="106" r="4.4" fill="#b87b48"/>
+</svg>

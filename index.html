@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("musi-nav")){sessionStorage.removeItem("musi-nav");document.documentElement.classList.add("from-nav")}}catch(e){}</script>
+<script>
+/* 声场早启：先建 AudioContext 并乐观 resume；被策略挡下就保持 suspended，等第一次手势 */
+(function(){var A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+try{var c=new A();window.__musiCtx=c;var p=c.resume();if(p&&p.catch)p.catch(function(){});}catch(e){}})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUSI 音乐工作站｜合唱排练、原创剧目、作品录制、艺术指导、升学与留学 · 昆明 / 全国</title>
+<meta name="description" content="MUSI 音乐工作站，昆明，接全国。承接音乐活动、合唱排练、原创剧目写作、作品录制、艺术指导、升学指导与留学计划。项目不分地域：线上能办完的远程办，需要到场的我们过去。">
+<meta name="theme-color" content="#561c25">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/v2.css">
+<meta property="og:title" content="MUSI 音乐工作站">
+<meta property="og:description" content="把想法排成谱，把谱变成能听见的声音。昆明，接全国。">
+<meta property="og:type" content="website">
+</head>
+<body class="dark-hero">
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" aria-label="MUSI 音乐工作站">
+      <b>MUSI<svg class="bh" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 L93 1.1"/><path d="M0 4 L93 6.9"/><circle cx="98.4" cy="4" r="1.7" fill="currentColor"/></svg></b><span>音乐工作站</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="services.html">能做什么</a>
+      <a href="about.html">谁在做</a>
+      <a href="works.html">做过什么</a>
+      <a href="contact.html">谈项目</a>
+    </nav>
+    <a class="nav-cta" href="contact.html">说说你的项目 <span class="ar">→</span></a>
+    <button class="nav-toggle" aria-label="菜单" aria-expanded="false"><i></i></button>
+  </div>
+</header>
+
+<div class="curtain" aria-hidden="true"><span>MUSI</span></div>
+
+<main>
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="hero-in">
+      <div class="hero-top">
+        <p class="hero-say">把想法<b>排成谱</b>，<br>把谱变成<b>能听见的声音</b>。</p>
+      </div>
+
+      <h1 class="hero-mark">
+        <span class="word">
+          <span class="mask" style="--k:0"><span>M</span></span>
+          <span class="mask" style="--k:1"><span>U</span></span>
+          <span class="mask" style="--k:2"><span>S</span></span>
+          <span class="mask" style="--k:3"><span>I</span></span>
+        </span>
+        <span class="cn"><b>音乐工作站</b><span>KUNMING · 二〇二六</span></span>
+      </h1>
+
+      <svg class="hero-hairpin" viewBox="0 0 1200 92" preserveAspectRatio="none" aria-hidden="true" style="width:100%;height:auto;max-height:68px;margin-top:clamp(10px,1.2vw,16px)">
+        <path class="hx-a" d="M2 46 L1142 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path class="hx-b" d="M2 46 L1142 86" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="2" cy="46" r="3.2" fill="currentColor"/>
+        <circle cx="1166" cy="46" r="5.6" fill="currentColor"/>
+      </svg>
+
+      <div class="hero-actions">
+        <a class="btn" href="contact.html">说说你要做的事 <span class="ar">→</span></a>
+        <a class="btn btn-line" href="services.html">看能承接什么</a>
+      </div>
+
+      <div class="hero-foot">
+        <span>驻地 <b>昆明</b> · 接全国</span>
+        <span>接 <b>音乐活动 · 合唱排练 · 原创剧目 · 作品录制</b></span>
+        <span>也做 <b>艺术指导 · 升学 · 留学</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 一句声明 -->
+  <section class="sec field-wine" style="overflow:hidden">
+    <div class="staff-band" aria-hidden="true">
+      <div class="lines"></div>
+      <div class="bar"></div>
+      <i class="n" style="left:64%;top:105px"></i>
+      <i class="n" style="left:79%;top:89px"></i>
+      <i class="n" style="left:91%;top:57px"></i>
+    </div>
+    <div class="wrap">
+      <div data-reveal>
+        <h2 class="statement">一首歌不是一个下午做出来的。<br>它要有人<em>写</em>、有人<em>排</em>、有人<em>录</em>、<br>有人把它<em>送出去</em>。</h2>
+        <p class="lead" style="margin-top:clamp(26px,3vw,40px)">MUSI 在昆明，接全国的项目。先把要说的说清楚，再做谱、排练、录音，最后交到比赛、舞台或者考场上去。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三个人 -->
+  <section class="sec" id="people">
+    <div class="wrap">
+      <div data-reveal style="margin-bottom:clamp(40px,5vw,72px)">
+        <h2 class="h1">三个人</h2>
+        <p class="lead" style="margin-top:22px">一个写，一个排，一个唱。项目来了按需要配人，不硬凑。</p>
+      </div>
+
+      <div class="people">
+        <article class="person" data-reveal>
+          <div class="person-id">
+            <div class="name">白耀洲</div>
+            <div class="role">文本 · 项目</div>
+          </div>
+          <div class="person-body">
+            <p>罗马音乐学院 canto（声乐）专业毕业。在欧洲生活十一年，现在住昆明。</p>
+            <p>写词，也写剧本。音乐剧《百年星语·破晓1928》《山河摆渡人》的编剧和作词之一。二〇二六年为云南写了《大理》的词（与孙子岚），云南网发稿介绍；同年与杨云燕合唱《芬芳》，钟声音乐发行。</p>
+            <p>另一头做产品：自己开发了声乐正音平台 Vocanto，逐句标国际音标。在 MUSI 他管文本和整条项目线，从剧本第一稿管到报价和交付。</p>
+            <ul class="person-list">
+              <li><span>学历</span><span>罗马音乐学院 声乐（canto）</span></li>
+              <li><span>编剧</span><span>《百年星语·破晓1928》《山河摆渡人》</span></li>
+              <li><span>2026</span><span>《大理》作词（与孙子岚）·《芬芳》演唱（与杨云燕）</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="person" data-reveal>
+          <div class="person-id">
+            <div class="name">彭侠颖</div>
+            <div class="role">作曲 · 制作</div>
+          </div>
+          <div class="person-body">
+            <p>台北人。国立高雄师范大学理论作曲，师从 Paul SanGregory（桑磊栢）。作曲、编曲、录音，都做。</p>
+            <p>五岁学琴。除钢琴之外，单簧管、萨克斯、吉他、鼓也都能上手——写总谱的时候，不会写出只有钢琴弹得了的东西。作品在台湾、德国、维也纳、美国、俄罗斯演出过。</p>
+            <p>二〇一七年创立 Museeker-Studio，是丝竹馆「极」乐团的音乐制作人，也是郭亚非名师工作室、王红星声乐艺术研究中心的钢琴艺术指导。云南省青年演员大赛金奖、中国音乐金钟奖声乐比赛云南赛区艺术指导金奖。写的民族合唱《景颇欢歌》代表云南去过世界合唱比赛（俄罗斯）。</p>
+            <ul class="person-list">
+              <li><span>学历</span><span>国立高雄师范大学 理论作曲 · 师从桑磊栢</span></li>
+              <li><span>获奖</span><span>云南省青年演员大赛金奖 · 金钟奖云南赛区艺术指导金奖</span></li>
+              <li><span>2026</span><span>郭亚非名师工作室 钢琴艺术指导，随云经管合唱团赴香港</span></li>
+              <li><span>2017</span><span>创立 Museeker-Studio</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="person" data-reveal>
+          <div class="person-id">
+            <div class="name">孙子岚</div>
+            <div class="role">声乐 · 合唱</div>
+          </div>
+          <div class="person-body">
+            <p>四川音乐学院本科，意大利硕士。云南经济管理学院艺术与传媒学院声乐教师。</p>
+            <p>二〇二六年三月入职，七月带云经管合唱团去香港世界合唱节，唱刘晓耕的《山寨狂歌》：民谣组（E2）冠军、指定作曲家组（F2）金奖第一名、总决赛第二名，另拿最佳民歌奖和最佳表演金奖。</p>
+            <p>在 MUSI 她管人声：选曲、分声部、带排练、比赛随队。也是《大理》的词作者之一。</p>
+            <ul class="person-list">
+              <li><span>学历</span><span>四川音乐学院 本科 · 意大利 硕士</span></li>
+              <li><span>2026</span><span>香港世界合唱节：民谣组冠军、指定作曲家组金奖第一、总决赛第二</span></li>
+              <li><span>2026</span><span>第 42 期「民歌大观」·《春天的芭蕾》（与杨丽霞、李化羽）</span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div style="margin-top:clamp(36px,4vw,56px)">
+        <a class="btn btn-line" href="about.html">看完整履历 <span class="ar">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 能承接什么 -->
+  <section class="sec" id="services" style="padding-top:0">
+    <div class="wrap">
+      <div data-reveal style="margin-bottom:clamp(30px,4vw,52px)">
+        <h2 class="h2">能承接的七件事</h2>
+        <p class="lead" style="margin-top:16px">按项目接，不按小时卖。下面每一条都写清了交什么。</p>
+      </div>
+
+      <div class="svc" data-reveal>
+        <a class="svc-row" href="services.html#event">
+          <span class="t">音乐活动承接</span>
+          <span class="d">音乐会、比赛、展演、开幕式、发布会。从策划、曲目、排练到现场执行，一台活动从头跟到尾。</span>
+          <span class="o">交：方案 · 曲目单 · 排练表 · 现场执行</span>
+        </a>
+        <a class="svc-row" href="services.html#choir">
+          <span class="t">合唱排练</span>
+          <span class="d">学校、单位、社区合唱团。选曲、分声部、带排练、钢琴伴奏，比赛时随队。</span>
+          <span class="o">交：分谱 · 排练录音 · 上场顺序</span>
+        </a>
+        <a class="svc-row" href="services.html#theatre">
+          <span class="t">原创剧目写作</span>
+          <span class="d">音乐剧、儿童剧、情景剧、校庆剧。剧本、唱词、音乐小样，能直接拿进排练场。</span>
+          <span class="o">交：剧本定稿 · 唱段小样 · 排练本</span>
+        </a>
+        <a class="svc-row" href="services.html#record">
+          <span class="t">作品录制</span>
+          <span class="d">人声、器乐、合唱。编曲、录音、混音，一起把发行要用的物料做完。</span>
+          <span class="o">交：分轨 · 成品 WAV / MP3 · 封面文案</span>
+        </a>
+        <a class="svc-row" href="services.html#coach">
+          <span class="t">艺术指导</span>
+          <span class="d">比赛、考试、音乐会的钢琴艺术指导。曲目处理、语言、风格，一句一句抠。</span>
+          <span class="o">交：排练 · 现场伴奏 · 参考录音</span>
+        </a>
+        <a class="svc-row" href="services.html#exam">
+          <span class="t">升学指导</span>
+          <span class="d">艺考声乐、钢琴、作曲。曲目搭配、视唱练耳、面试模拟，按考试要求倒排时间。</span>
+          <span class="o">交：年度计划 · 曲目表 · 模拟评分</span>
+        </a>
+        <a class="svc-row" href="services.html#abroad">
+          <span class="t">留学计划</span>
+          <span class="d">意大利及欧洲院校。院校与教授匹配、作品集、预注册与语言、试唱曲目。</span>
+          <span class="o">交：院校清单 · 作品集 · 时间表</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 怎么走 -->
+  <section class="sec field-wine" style="overflow:hidden">
+    <div class="staff-band" aria-hidden="true">
+      <div class="lines"></div>
+      <i class="n" style="left:16%;bottom:108px"></i>
+      <i class="n" style="left:29%;bottom:72px"></i>
+      <i class="n" style="left:37%;bottom:126px"></i>
+      <i class="n" style="left:63%;bottom:90px"></i>
+      <i class="n" style="left:74%;bottom:54px"></i>
+      <i class="n" style="left:82%;bottom:126px"></i>
+    </div>
+    <div class="wrap">
+      <div data-reveal style="margin-bottom:clamp(34px,4vw,56px)">
+        <h2 class="h1">一个项目怎么走</h2>
+        <p class="lead" style="margin-top:20px">五步。每一步都交一样东西，上一步没交清，不开下一步。</p>
+      </div>
+
+      <div class="flow">
+
+        <div class="flow-step" data-reveal>
+          <h3>说清楚</h3><span class="out">交：一句话需求</span>
+          <p>你要做什么、什么时候要、给谁看。三句话能说明白，就能开工。</p>
+        </div>
+        <div class="flow-step" data-reveal>
+          <h3>定方案</h3><span class="out">交：方案 · 报价 · 排期</span>
+          <p>谁写、谁排、谁录，排期和预算一次讲明。改动超出范围的，另算，事先说。</p>
+        </div>
+        <div class="flow-step" data-reveal>
+          <h3>排出来</h3><span class="out">交：分谱 · 排练录音</span>
+          <p>按周排练，每次留录音。问题当场改，不攒到最后一天。</p>
+        </div>
+        <div class="flow-step" data-reveal>
+          <h3>录下来</h3><span class="out">交：分轨 · 混音成品</span>
+          <p>分轨录，混音前先过一遍整体听感。该重录的段落，不靠修音硬救。</p>
+        </div>
+        <div class="flow-step" data-reveal>
+          <h3>交出去</h3><span class="out">交：成品 · 物料 · 署名</span>
+          <p>成品、分轨、文字物料一起交。版权和署名，在开始之前就写清楚。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 项目不分地域 -->
+  <section class="sec-tight" id="mode">
+    <div class="wrap">
+      <div data-reveal style="margin-bottom:clamp(26px,3.2vw,42px)">
+        <h2 class="h1">项目不分地域</h2>
+        <p class="lead" style="margin-top:18px">站在昆明，接全国的活儿。三种接法，报价里写明是哪一种。</p>
+      </div>
+      <div class="how-grid" data-reveal>
+        <article class="how-c">
+          <span class="how-k">远程</span>
+          <h3>改词、配器、混音、材料</h3>
+          <p>改词、改本子、配器、混音、申请材料，线上走完。交付分轨、总谱和文档，改动按轮次算，不按小时算。</p>
+        </article>
+        <article class="how-c">
+          <span class="how-k">到场</span>
+          <h3>排练、录音、比赛、考试</h3>
+          <p>排练、录音、比赛、考试，这四件事人必须在。行程、住宿、场地单列，签约前就写进报价。</p>
+        </article>
+        <article class="how-c">
+          <span class="how-k">混合</span>
+          <h3>前一半线上，后一半到场</h3>
+          <p>作品先在线上改到定稿，只在排练和录音那几天到场。多数合唱和剧目项目走这一种，最省。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 做过什么 -->
+  <section class="sec" id="works">
+    <div class="wrap">
+      <div data-reveal style="margin-bottom:clamp(30px,4vw,48px)">
+        <h2 class="h1">已经做过的</h2>
+        <p class="lead" style="margin-top:20px">作品和赛事都有公开记录，可以查。</p>
+      </div>
+
+      <div class="works">
+        <a class="work" href="works.html#hk">
+          <span class="yr">2026.07</span>
+          <span class="ti">香港世界合唱节<small>云南经济管理学院合唱团 · 民谣组冠军、指定作曲家组金奖第一名</small></span>
+          <span class="ro">带队 孙子岚<br>钢琴艺术指导 彭侠颖<br>参赛作品《山寨狂歌》（刘晓耕 曲）</span>
+        </a>
+        <a class="work" href="works.html#fenfang">
+          <span class="yr">2026.06</span>
+          <span class="ti">《芬芳》<small>单曲 · 钟声音乐发行</small></span>
+          <span class="ro">演唱 白耀洲（与杨云燕）<br>作词 曾亭亭 · 作曲 钟霄军、杨云燕</span>
+        </a>
+        <a class="work" href="works.html#dali">
+          <span class="yr">2026.05</span>
+          <span class="ti">《大理》<small>单曲与 MV · 云南网报道</small></span>
+          <span class="ro">作词 白耀洲、孙子岚<br>作曲 钟霄军、杨云燕 · 演唱 杨云燕</span>
+        </a>
+        <a class="work" href="works.html#sizhu">
+          <span class="yr">2018.01</span>
+          <span class="ti">丝竹馆「极」乐团 新年音乐会<small>昆明海鸥文化节 · 大象艺术中心</small></span>
+          <span class="ro">云南少数民族音乐重新编曲<br>编曲 彭侠颖</span>
+        </a>
+      </div>
+
+      <div style="margin-top:clamp(30px,3.6vw,46px)">
+        <a class="btn btn-line" href="works.html">看作品年表 <span class="ar">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 把一句话排成谱 -->
+  <section class="sec score-lab" id="lab">
+    <div class="wrap">
+      <div data-reveal style="margin-bottom:6px">
+        <h2 class="h2">把一句话，排成谱</h2>
+        <p class="lead" style="margin-top:16px">打一句话进去，每个字一个音，落在五线谱上。点“试听”听听它像什么。我们写唱词的时候，差不多也是这么试着念的。</p>
+      </div>
+
+      <div class="score-box">
+        <div class="score-input">
+          <label class="small" for="score-text" style="color:rgba(243,236,224,.6)">一句话（最多 20 字）</label>
+          <input id="score-text" data-score-input type="text" maxlength="20" placeholder="例如：山风吹过梯田" autocomplete="off">
+          <div class="score-actions">
+            <button class="btn" data-score-play type="button">试听这个节奏 <span class="ar">▶</span></button>
+          </div>
+          <p class="small" data-score-hint style="color:rgba(243,236,224,.55)">每个字一个音，长短由字决定。</p>
+        </div>
+        <div class="score-frame">
+          <svg data-score-svg viewBox="0 0 760 210" role="img" aria-label="由文字生成的五线谱"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 常问 -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="two-col">
+        <div data-reveal>
+          <h2 class="h2">先说清楚这几件</h2>
+          <p class="lead" style="margin-top:18px">钱、场地、范围、版权。<br>这几件事讲明白，后面就顺了。</p>
+        </div>
+        <div class="faq" data-reveal>
+          <details class="faq-item">
+            <summary class="faq-q">怎么报价？<i></i></summary>
+            <div class="faq-a"><div><p>按项目报，不按小时。先给范围和交付物，再谈钱。改动超出范围的另算，事先会讲明。</p></div></div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">排练在哪里？<i></i></summary>
+            <div class="faq-a"><div><p>昆明同城按项目就近；外地项目先定城市和场地，行程与场地费用写进报价。合唱和剧目通常要能放下一台钢琴的厅，人数多的另找。</p></div></div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">只做一小段可以吗？<i></i></summary>
+            <div class="faq-a"><div><p>可以。一句词、一段和声、一版伴奏、一次模拟面试都接。小活按小活的价，不打包强卖。</p></div></div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">升学指导做到什么程度？<i></i></summary>
+            <div class="faq-a"><div><p>从选曲到上场。艺考和留学两条线分开做：艺考看考试大纲和评委偏好，留学看院校、教授和语言。不混着卖。</p></div></div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">能远程录吗？<i></i></summary>
+            <div class="faq-a"><div><p>能。给伴奏、节拍和参考音，按约定的格式交干声；混音和修音照做。合唱远程录要分批交，对齐由我们处理。</p></div></div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-q">版权归谁？<i></i></summary>
+            <div class="faq-a"><div><p>词曲归作者，录音与制作的权利按合同约定。我们不默认拿你的作品，也不拿它去投别的项目。</p></div></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结尾 -->
+  <section class="sec-tight sec-last" id="contact">
+    <div class="wrap">
+      <div class="next" data-reveal>
+        <div>
+          <h2 class="h1">那就说说你要做的事</h2>
+          <p class="lead" style="margin-top:18px">三句话就够：做什么、什么时候要、大概什么预算。</p>
+        </div>
+        <a class="btn" href="contact.html">写给 MUSI <span class="ar">→</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="marquee" aria-hidden="true"><div class="mq"><span>MUSI <b>音乐工作站</b> 合唱 · 排练 · 剧目 · 录音 · 艺术指导 · 升学 · 留学 &nbsp;</span><span>MUSI <b>音乐工作站</b> 合唱 · 排练 · 剧目 · 录音 · 艺术指导 · 升学 · 留学 &nbsp;</span></div></div>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="word">MUSI<svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 L93 1.1"/><path d="M0 4 L93 6.9"/><circle cx="98.4" cy="4" r="1.7" fill="#d8a06a"/></svg></div>
+        <p>音乐工作站 · 昆明｜全国接<br>合唱排练、原创剧目、作品录制、艺术指导、升学与留学。</p>
+      </div>
+      <div>
+        <h4>能做什么</h4>
+        <ul>
+          <li><a href="services.html#event">音乐活动承接</a></li>
+          <li><a href="services.html#choir">合唱排练</a></li>
+          <li><a href="services.html#theatre">原创剧目写作</a></li>
+          <li><a href="services.html#record">作品录制</a></li>
+          <li><a href="services.html#coach">艺术指导</a></li>
+          <li><a href="services.html#exam">升学指导</a></li>
+          <li><a href="services.html#abroad">留学计划</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>关于</h4>
+        <ul>
+          <li><a href="about.html">谁在做</a></li>
+          <li><a href="works.html">作品年表</a></li>
+          <li><a href="contact.html">谈项目</a></li>
+          <li><a href="mailto:hello@musi.cn">hello@musi.cn</a></li>
+          <li>昆明同城 · 全国可接</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span data-year>2026</span> MUSI 音乐工作站</span>
+      <span>履历与作品信息来自公开报道：云南网、云南经济管理学院、丝竹馆活动介绍、QQ音乐 / 酷我音乐</span>
+    </div>
+  </div>
+</footer>
+
+<button class="bgm-btn" id="bgmBtn" data-mode="armed" aria-pressed="false" aria-label="背景声音">
+  <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="bgm-lab">开声</span>
+</button>
+<div class="rail" aria-hidden="true"><b></b><i></i><i></i></div>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/field.js"></script>
+<script src="assets/js/field2.js"></script>
+</body>
+</html>

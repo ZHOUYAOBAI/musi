@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("musi-nav")){sessionStorage.removeItem("musi-nav");document.documentElement.classList.add("from-nav")}}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谈项目 · MUSI 音乐工作站</title>
+<meta name="description" content="跟 MUSI 音乐工作站谈一个项目：写清要做什么、什么时候要、大概什么预算，我们回你一份可执行的方案。">
+<meta name="theme-color" content="#561c25">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/v2.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" aria-label="MUSI 音乐工作站">
+      <b>MUSI<svg class="bh" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 L93 1.1"/><path d="M0 4 L93 6.9"/><circle cx="98.4" cy="4" r="1.7" fill="currentColor"/></svg></b><span>音乐工作站</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="services.html">能做什么</a>
+      <a href="about.html">谁在做</a>
+      <a href="works.html">做过什么</a>
+      <a href="contact.html" aria-current="page">谈项目</a>
+    </nav>
+    <a class="nav-cta" href="contact.html">说说你的项目 <span class="ar">→</span></a>
+    <button class="nav-toggle" aria-label="菜单" aria-expanded="false"><i></i></button>
+  </div>
+</header>
+
+<div class="curtain" aria-hidden="true"><span>MUSI</span></div>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="crumb"><a href="index.html">首页</a> ／ 谈项目</p>
+      <h1 class="h1">说说你要做的事</h1>
+      <p class="lead" style="margin-top:24px">三句话就够：做什么、什么时候要、大概什么预算。<br>填在下面，页面会替你排成一份可以直接发出去的说明。</p>
+
+      <svg class="hairpin" viewBox="0 0 1200 32" preserveAspectRatio="none" aria-hidden="true" style="width:100%;height:clamp(16px,2vw,30px)">
+        <path d="M0 16 L1156 5"/>
+        <path d="M0 16 L1156 27"/>
+        <circle cx="1172" cy="16" r="3.6" fill="currentColor"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-bottom:clamp(60px,7vw,110px)">
+    <div class="contact-grid">
+
+      <form class="form" data-brief data-reveal>
+        <div class="field">
+          <label for="f-type">要做的是哪一类</label>
+          <select id="f-type" name="type">
+            <option>音乐活动承接</option>
+            <option>合唱排练</option>
+            <option>原创剧目写作</option>
+            <option>作品录制</option>
+            <option>艺术指导</option>
+            <option>升学指导</option>
+            <option>留学计划</option>
+            <option>还没想好 / 上面都不是</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-desc">这件事具体是什么</label>
+          <textarea id="f-desc" name="desc" placeholder="例如：学校校庆要一台四十分钟的演出，学生合唱团三十人，需要三首新编的曲子和一个串场剧本。"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="f-when">希望什么时候要</label>
+            <input id="f-when" name="when" type="text" placeholder="例如：2027 年 5 月，或“越快越好”">
+          </div>
+          <div class="field">
+            <label for="f-budget">预算区间</label>
+            <select id="f-budget" name="budget">
+              <option>还没定，先看方案</option>
+              <option>一万元以内</option>
+              <option>一万至三万元</option>
+              <option>三万至十万元</option>
+              <option>十万元以上</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="f-name">怎么称呼你</label>
+            <input id="f-name" name="name" type="text" placeholder="姓名或单位">
+          </div>
+          <div class="field">
+            <label for="f-contact">怎么联系你</label>
+            <input id="f-contact" name="contact" type="text" placeholder="电话 / 微信 / 邮箱，任选其一">
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px">
+          <button class="btn" type="submit">排成一份说明 <span class="ar">→</span></button>
+          <a class="btn btn-line" data-brief-mail hidden href="#">用邮件发出</a>
+          <button class="btn btn-line" type="button" data-brief-copy hidden>复制这段说明</button>
+        </div>
+
+        <div class="brief-out" role="status" aria-live="polite"></div>
+
+        <p class="small" style="max-width:40em">这个页面不会把你的信息发到任何服务器——说明是在你自己的浏览器里生成的，发不发、怎么发，由你决定。</p>
+      </form>
+
+      <aside class="contact-side" data-reveal>
+        <div class="sec-h">直接写信</div>
+        <ul style="border-top:1px solid var(--bone-3)">
+          <li><a class="mail" href="mailto:hello@musi.cn">hello@musi.cn</a></li>
+          <li><b>回信时间</b><br>工作日两天内。急事请在标题里写“急”，我们当天回。</li>
+          <li><b>第一次聊什么</b><br>不聊报价，聊清楚三件事：要什么、给谁、什么时候。二十分钟够。</li>
+          <li><b>聊不下去就算了</b><br>如果判断这件事不该由我们做，会直接说，也会说该去找谁。</li>
+        </ul>
+
+        <div class="sec-h" style="margin-top:clamp(30px,4vw,46px)">来之前准备这些</div>
+        <ul style="border-top:1px solid var(--bone-3)">
+          <li>一段现有的录音或视频，手机录的也行——比任何描述都准。</li>
+          <li>场地的照片或平面图，尤其是有没有钢琴、后台能不能站人。</li>
+          <li>如果是比赛或考试：章程、大纲、评分表，有就发。</li>
+        </ul>
+
+        <p class="small" style="margin-top:22px">地址：昆明。具体排练与录音地点按项目定，市区内一般三十分钟可达。</p>
+      </aside>
+
+    </div>
+  </section>
+</main>
+
+<div class="marquee" aria-hidden="true"><div class="mq"><span>MUSI <b>音乐工作站</b> 合唱 · 排练 · 剧目 · 录音 · 艺术指导 · 升学 · 留学 &nbsp;</span><span>MUSI <b>音乐工作站</b> 合唱 · 排练 · 剧目 · 录音 · 艺术指导 · 升学 · 留学 &nbsp;</span></div></div>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="word">MUSI<svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 L93 1.1"/><path d="M0 4 L93 6.9"/><circle cx="98.4" cy="4" r="1.7" fill="#d8a06a"/></svg></div>
+        <p>音乐工作站 · 昆明｜全国接<br>合唱排练、原创剧目、作品录制、艺术指导、升学与留学。</p>
+      </div>
+      <div>
+        <h4>能做什么</h4>
+        <ul>
+          <li><a href="services.html#event">音乐活动承接</a></li>
+          <li><a href="services.html#choir">合唱排练</a></li>
+          <li><a href="services.html#theatre">原创剧目写作</a></li>
+          <li><a href="services.html#record">作品录制</a></li>
+          <li><a href="services.html#coach">艺术指导</a></li>
+          <li><a href="services.html#exam">升学指导</a></li>
+          <li><a href="services.html#abroad">留学计划</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>关于</h4>
+        <ul>
+          <li><a href="about.html">谁在做</a></li>
+          <li><a href="works.html">作品年表</a></li>
+          <li><a href="contact.html">谈项目</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span data-year>2026</span> MUSI 音乐工作站</span>
+      <span>履历与作品信息来自公开报道：云南网、云南经济管理学院、丝竹馆活动介绍、QQ音乐 / 酷我音乐</span>
+    </div>
+  </div>
+</footer>
+
+<div class="rail" aria-hidden="true"><b></b><i></i><i></i></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
