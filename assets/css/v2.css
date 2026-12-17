@@ -187,3 +187,12 @@ body.dark-hero .nav:not(.is-solid) .nav-cta:hover{background:rgba(244,242,234,.1
 .field-wine .how-c p{color:rgba(244,242,234,.6)}
 .field-wine .btn-line{color:var(--bone);border-color:rgba(244,242,234,.34)}
 .field-wine .btn-line:hover{background:rgba(244,242,234,.1);border-color:rgba(244,242,234,.62)}
+
+/* 跨页后等一次手势才有声：按钮轻轻提示一下，不打断阅读 */
+@keyframes bgmHint {
+  0%   { box-shadow: 0 0 0 0 rgba(178,58,38,.42); }
+  70%  { box-shadow: 0 0 0 14px rgba(178,58,38,0); }
+  100% { box-shadow: 0 0 0 0 rgba(178,58,38,0); }
+}
+.bgm-btn.is-hint { animation: bgmHint 2.6s ease-out 2; }
+@media (prefers-reduced-motion: reduce) { .bgm-btn.is-hint { animation: none; } }

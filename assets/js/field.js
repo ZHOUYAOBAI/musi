@@ -35,8 +35,10 @@
   var actx = window.__musiCtx || null;
   var master = null, ana = null, freqData = null, bands = null, binHz = 1;
   var MODE = 'idle';           // idle | armed | live | off
-  var VOL = 0.5, cur = 0, want = 0;
-  var arpTimer = null, arpStep = 0;
+  var VOL = 0.42, cur = 0, want = 0;
+  var MEDIA_URL = 'assets/audio/bgm.mp3';
+  var audioEl = null, mediaSrc = null;
+  var userMuted = false;   // 用户主动关声后，手势不再自动开
 
   // A 小调上的慢速分解：A3 C4 E4 A4 G4 E4 C4 G3
   var ARP = [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 261.63, 196.00];
@@ -71,74 +73,77 @@
       bands.push([Math.max(1, Math.floor(a / binHz)), Math.max(2, Math.floor(b2 / binHz))]);
     }
 
-    // 底噪房间气
-    var nlen = Math.floor(actx.sampleRate * 2);
-    var nbuf = actx.createBuffer(1, nlen, actx.sampleRate);
-    var nd = nbuf.getChannelData(0);
-    for (var n = 0; n < nlen; n++) nd[n] = (Math.random() * 2 - 1) * 0.5;
-    var noise = actx.createBufferSource();
-    noise.buffer = nbuf; noise.loop = true;
-    var nlp = actx.createBiquadFilter();
-    nlp.type = 'lowpass'; nlp.frequency.value = 620; nlp.Q.value = 0.6;
-    var ng = actx.createGain(); ng.gain.value = 0.028;
-    noise.connect(nlp); nlp.connect(ng); ng.connect(bus);
-    noise.start();
+    // 背景音乐：整段音频，首尾已做淡入淡出，loop 接缝无声
+    audioEl = new Audio();
+    audioEl.src = MEDIA_URL;
+    audioEl.loop = true;
+    audioEl.preload = 'auto';
+    audioEl.setAttribute('playsinline', '');
+    try {
+      mediaSrc = actx.createMediaElementSource(audioEl);
+      mediaSrc.connect(bus);
+    } catch (e) { mediaSrc = null; }
+    window.__musiAudio = audioEl;
 
-    // 两层持续音：A2 + E3，各自成对微失谐，慢拍频像弦在呼吸
-    [110.00, 164.81, 220.00].forEach(function (f, k) {
-      [0, 0.6].forEach(function (det) {
-        var o = actx.createOscillator();
-        o.type = 'sine';
-        o.frequency.value = f;
-        o.detune.value = det;
-        var g = actx.createGain();
-        g.gain.value = [0.020, 0.013, 0.006][k];
-        o.connect(g); g.connect(bus);
-        o.start();
-        // 极慢的幅度呼吸：让低频段不是一条恒定的横线
-        var lfo = actx.createOscillator();
-        lfo.frequency.value = [0.061, 0.084, 0.047][k] + det * 0.013;
-        var lfoG = actx.createGain();
-        lfoG.gain.value = [0.008, 0.005, 0.003][k];
-        lfo.connect(lfoG); lfoG.connect(g.gain);
-        lfo.start();
-        // 慢速揉弦：低音在相邻音分之间游走，低频段跟着缓缓推过，不留死条
-        var vib = actx.createOscillator();
-        vib.frequency.value = [0.031, 0.023, 0.041][k] + det * 0.009;
-        var vibD = actx.createGain();
-        vibD.gain.value = [95, 78, 62][k];
-        vib.connect(vibD); vibD.connect(o.detune);
-        vib.start();
-      });
+    // 跨页续播：跳页时把位置记在 sessionStorage，新页从同一处接上
+    var savedT = 0, savedMute = false, savedAt = 0;
+    try {
+      savedT = parseFloat(sessionStorage.getItem('musi_t') || '0') || 0;
+      savedMute = sessionStorage.getItem('musi_mute') === '1';
+      savedAt = parseFloat(sessionStorage.getItem('musi_ts') || '0') || 0;
+    } catch (e) {}
+    function seekResume() {
+      if (!(savedT > 0.5) || !audioEl.duration) return;
+      var gap = savedAt ? (Date.now() - savedAt) / 1000 : 0;
+      if (gap < 0 || gap > 30) gap = 0;
+      var t = (savedT + gap) % audioEl.duration;
+      if (t < audioEl.duration - 1) audioEl.currentTime = t;
+    }
+    if (savedT > 0.5) audioEl.addEventListener('loadedmetadata', seekResume, { once: true });
+    if (audioEl.readyState >= 1) seekResume();
+    audioEl.__resumeMuted = savedMute;
+
+    var lastSave = 0;
+    audioEl.addEventListener('timeupdate', function () {
+      var now = Date.now();
+      if (now - lastSave < 900) return;
+      lastSave = now;
+      try {
+        sessionStorage.setItem('musi_t', audioEl.currentTime.toFixed(2));
+        sessionStorage.setItem('musi_ts', String(Date.now()));
+        sessionStorage.setItem('musi_mute', (audioEl.muted || MODE === 'off') ? '1' : '0');
+      } catch (e) {}
     });
 
-    // 缓慢琶音（三角波，长衰减）
-    var step = 0;
-    arpTimer = setInterval(function () {
-      if (!actx || actx.state !== 'running' || cur < 0.02) return;
-      var f = ARP[step % ARP.length]; step++;
-      var o = actx.createOscillator();
-      o.type = 'triangle';
-      o.frequency.value = f;
-      var g = actx.createGain();
-      var t = actx.currentTime;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.095, t + 0.06);
-      g.gain.exponentialRampToValueAtTime(0.0006, t + 1.9);
-      o.connect(g); g.connect(bus);
-      o.start(t); o.stop(t + 2.0);
-      // 弱泛音：给 1k 以上留口气，不做成逐根死条
-      var o2 = actx.createOscillator();
-      o2.type = 'sine'; o2.frequency.value = f * 2;
-      var g2 = actx.createGain();
-      g2.gain.setValueAtTime(0, t);
-      g2.gain.linearRampToValueAtTime(0.014, t + 0.05);
-      g2.gain.exponentialRampToValueAtTime(0.0004, t + 1.1);
-      o2.connect(g2); g2.connect(bus);
-      o2.start(t); o2.stop(t + 1.2);
-    }, 2350);
-
+    // 一进来就起播：先按有声试，被策略打回就静音起播，等第一个手势再开口
+    // 先静音起播（浏览器一定放行），再试着直接出声；被打回就静音续走等手势
+    audioEl.muted = true;
+    var p = audioEl.play();
+    if (p && p.then) {
+      p.then(function () {
+        if (audioEl.__resumeMuted) { userMuted = true; setMode('off'); return; }
+        turnOn(true);
+        audioEl.muted = false;
+        setTimeout(function () {
+          if (audioEl.paused) {
+            audioEl.muted = true;
+            var q = audioEl.play();
+            if (q && q.catch) q.catch(function () {});
+            setMode('armed');
+          }
+        }, 350);
+      }).catch(function () {});
+    } else if (p && p.catch) {
+      p.catch(function () {});
+    }
     return true;
+  }
+
+  function unmute() {
+    if (!audioEl) return;
+    if (audioEl.paused) { var p2 = audioEl.play(); if (p2 && p2.catch) p2.catch(function () {}); }
+    audioEl.muted = false;
+    if (actx && actx.state !== 'running') { var r = actx.resume(); if (r && r.catch) r.catch(function () {}); }
   }
 
   /* ---------- 三态机 ---------- */
@@ -152,6 +157,8 @@
       btn.setAttribute('aria-pressed', m === 'live' ? 'true' : 'false');
       var lab = btn.querySelector('.bgm-lab');
       if (lab) lab.textContent = m === 'live' ? '声音' : m === 'off' ? '静音' : '开声';
+      if (m === 'armed' && !userMuted) btn.classList.add('is-hint');
+      else btn.classList.remove('is-hint');
     }
     var tag = FIELD && FIELD.querySelector('.hf-tag span');
     if (tag) tag.textContent = m === 'live' ? '正在出声' : m === 'off' ? '已静音' : '静音 · 点一下';
@@ -165,6 +172,8 @@
 
   function turnOn(fast) {
     if (!actx) return;
+    userMuted = false;
+    unmute();
     want = VOL;
     var p = actx.resume();
     if (p && p.then) {
@@ -182,11 +191,16 @@
   }
 
   function turnOff() {
+    userMuted = true;
     want = 0;
+    cur = 0;
+    if (master) master.gain.value = 0;
     setMode('off');
-    setTimeout(function () {
-      if (want === 0 && actx && actx.state === 'running') { try { actx.suspend(); } catch (e) {} }
-    }, 700);
+    try {
+      sessionStorage.setItem('musi_t', audioEl ? audioEl.currentTime.toFixed(2) : '0');
+      sessionStorage.setItem('musi_ts', String(Date.now()));
+      sessionStorage.setItem('musi_mute', '1');
+    } catch (e) {}
   }
 
   /* ---------- 音量推子：60ms 一步，smoothstep ---------- */
@@ -200,10 +214,13 @@
   }, 60);
 
   /* ---------- 手势兜底 ---------- */
-  function firstGesture() {
+  function firstGesture(e) {
+    if (e && e.target && e.target.closest && e.target.closest('#bgmBtn')) return;
+    if (userMuted) return;
+    if (audioEl && audioEl.paused) unmute();
     if (MODE === 'armed' || MODE === 'off') turnOn(false);
   }
-  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+  ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (ev) {
     window.addEventListener(ev, firstGesture, { once: false, passive: true });
   });
 
@@ -269,6 +286,15 @@
     var dot = FIELD.querySelector('.hf-dot');
     if (dot) dot.style.transform = 'scale(' + (1 + dotK * 0.9).toFixed(3) + ')';
   }
+
+  window.addEventListener('pagehide', function () {
+    if (!audioEl) return;
+    try {
+      sessionStorage.setItem('musi_t', audioEl.currentTime.toFixed(2));
+      sessionStorage.setItem('musi_ts', String(Date.now()));
+      sessionStorage.setItem('musi_mute', (audioEl.muted || MODE === 'off') ? '1' : '0');
+    } catch (e) {}
+  });
 
   /* ---------- 起跑 ---------- */
   boot();
