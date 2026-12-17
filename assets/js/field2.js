@@ -39,7 +39,7 @@
       amp = Math.min(1, rms(ana) * 5.2);
     } else {
       var t = (now - t0) / 1000;
-      amp = 0.06 + 0.05 * Math.sin(t * 0.7);
+      amp = 0.16 + 0.06 * Math.sin(t * 0.7);
     }
     ampS += (amp - ampS) * (amp > ampS ? 0.42 : 0.07);
 
