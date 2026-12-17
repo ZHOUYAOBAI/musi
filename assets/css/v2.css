@@ -357,3 +357,10 @@ body.dark-hero .bgm-btn[data-mode="live"] .bgm-bars i{background:var(--wine)}
 /* 23 · 七件事的编号贴近标题，别像两列 */
 .svc-row{column-gap:clamp(12px,1.1vw,18px)}
 .svc-row .no{font-size:13px}
+
+/* 24 · 手机上的播放键：缩小、半透明，少挡字 */
+@media (max-width:640px){
+  .bgm-bars{width:36px;height:36px}
+  .bgm-btn{opacity:.6;transition:opacity .3s}
+  .bgm-btn:active,.bgm-btn:focus-visible{opacity:1}
+}
