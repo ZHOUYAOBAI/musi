@@ -175,8 +175,8 @@ body.dark-hero .nav:not(.is-solid) .nav-links a .nl i+i{color:var(--copper-2)}
 .score-frame.is-playing .score-playhead{opacity:1}
 
 /* ---------- 11 · 页脚：MUSI 大字悬停时拉宽一点字距，像谢幕灯亮 ---------- */
-.foot-brand .word{transition:letter-spacing .7s var(--ease-stage)}
-.foot-brand .word:hover{letter-spacing:.24em}
+.foot-brand .lockup{transition:transform .7s var(--ease-stage)}
+.foot-brand .lockup:hover{transform:translateY(-3px)}
 
 /* ---------- 12 · 幕布：换页时中间压一条渐强线，先长出来再退场 ---------- */
 .curtain span{display:inline-flex;align-items:center;gap:18px}

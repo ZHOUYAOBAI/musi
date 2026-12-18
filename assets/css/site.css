@@ -61,12 +61,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 .nav.is-solid{background:var(--bone);border-bottom-color:var(--bone-3)}
 .nav-in{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gut);display:flex;align-items:center;gap:34px}
-.brand{display:flex;align-items:center;gap:11px}
-.brand svg{width:26px;height:26px;flex:none}
-.brand b{position:relative;font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:.2em;padding-bottom:8px}
-.brand .bh{position:absolute;left:0;bottom:0;width:100%;height:5px;color:var(--copper);overflow:visible}
-.brand .bh path{stroke:currentColor;stroke-width:1.3;fill:none;stroke-linecap:round}
-.brand span{font-size:11.5px;letter-spacing:.14em;color:var(--ink-3);padding-left:2px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;--logo-accent:#b87b48}
+.brand .brand-mark{width:21.7px;height:34px;flex:none;overflow:visible}
+.brand .brand-word{width:52.8px;height:15px;flex:none;overflow:visible;transform:translateY(.5px)}
+.brand>span{font-size:11.5px;letter-spacing:.14em;color:var(--ink-3);padding-left:3px}
 .nav-links{display:flex;gap:30px;margin-left:auto;font-size:14.5px}
 .nav-links a{position:relative;padding-block:6px;color:var(--ink-2);transition:color .25s}
 .nav-links a::after{
@@ -276,10 +274,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .foot h4{font-size:13.5px;letter-spacing:.16em;color:rgba(216,160,106,.9);font-weight:500;margin-bottom:16px}
 .foot ul{display:grid;gap:9px;font-size:14.5px;color:rgba(243,236,224,.78)}
 .foot ul a:hover{color:var(--bone)}
-.foot-brand .word{position:relative;display:inline-block;font-family:var(--serif);font-size:34px;letter-spacing:.16em;line-height:1;padding-bottom:10px}
-.foot-brand .word svg{position:absolute;left:0;bottom:0;width:100%;height:6px;color:var(--copper-2);overflow:visible}
-.foot-brand .word svg path{stroke:currentColor;stroke-width:1.4;fill:none;stroke-linecap:round}
-.foot-brand p{margin-top:16px;font-size:14px;line-height:1.9;color:rgba(243,236,224,.66);max-width:26em}
+.foot-brand .lockup{display:block;width:84px;height:118px}
+.foot-brand p{margin-top:20px;font-size:14px;line-height:1.9;color:rgba(243,236,224,.66);max-width:26em}
 .foot-bottom{
   margin-top:clamp(40px,5vw,64px);padding-top:22px;border-top:1px solid rgba(243,236,224,.18);
   display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;color:rgba(243,236,224,.55)
@@ -493,8 +489,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 /* 2 导航：滚过就收窄半档，底部压一道铜线 */
 .nav{height:var(--nav-h);transition:height .42s var(--ease-out),background .35s,border-color .35s}
 .nav.is-solid{height:58px;border-bottom-color:rgba(184,123,72,.45)}
-.nav .brand b{transition:font-size .42s var(--ease-out)}
-.nav.is-solid .brand b{font-size:19px}
+.nav .brand-mark,.nav .brand-word{transition:height .42s var(--ease-out),width .42s var(--ease-out)}
+.nav.is-solid .brand-mark{width:19.2px;height:30px}
+.nav.is-solid .brand-word{width:47.5px;height:13.5px}
 .nav .brand span,.nav .nav-cta{transition:opacity .35s}
 
 /* 3 声明段：一条谱带随滚动缓慢横移（qccg 大图漂移的等价物） */
