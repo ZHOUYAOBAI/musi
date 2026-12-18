@@ -57,7 +57,6 @@ body.dark-hero .hero-hairpin circle{fill:var(--copper-2)}
 
 /* 顶部导航在深色首屏上反白，滚过就回到米纸 */
 body.dark-hero .nav:not(.is-solid){color:var(--bone)}
-body.dark-hero .nav:not(.is-solid) .brand{--logo-accent:#d8a06a}
 body.dark-hero .nav:not(.is-solid) .brand>span{color:rgba(244,242,234,.5)}
 body.dark-hero .nav:not(.is-solid) .nav-links a{color:rgba(244,242,234,.72)}
 body.dark-hero .nav:not(.is-solid) .nav-links a:hover{color:var(--bone)}
