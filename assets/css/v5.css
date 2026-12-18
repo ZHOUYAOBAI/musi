@@ -104,7 +104,7 @@ html.dive-on .dive-foot{
 .dive-foot i{font-style:normal;display:inline-block}
 /* ---------- 5 · 矮一点的电脑屏：首屏内容要在一屏里站住，字号与间距收一档 ---------- */
 @media (min-width:761px) and (max-height:880px){
-  html.dive-on body.dark-hero .hero-mark .word{font-size:clamp(84px,min(20.5vw,25.5vh),300px)}
+  html.dive-on body.dark-hero .hero-mark .hero-logo{height:clamp(180px,calc(100svh - 575px),380px)}
   html.dive-on body.dark-hero .hero-top{margin-bottom:clamp(14px,2.8vh,32px)}
   html.dive-on body.dark-hero .hero-actions{margin-top:clamp(16px,2.4vh,32px)}
   html.dive-on body.dark-hero .hero-foot{margin-top:clamp(12px,2.4vh,32px)}

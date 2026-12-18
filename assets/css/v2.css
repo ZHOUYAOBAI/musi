@@ -42,7 +42,6 @@ body.dark-hero .hero::before{      /* 鼠标柔光 */
 }
 body.dark-hero .hero-say{color:rgba(244,242,234,.66)}
 body.dark-hero .hero-say b{color:var(--bone)}
-body.dark-hero .hero-mark .word{color:var(--bone)}
 body.dark-hero .hero-mark .cn b{color:var(--bone)}
 body.dark-hero .hero-mark .cn span{color:rgba(244,242,234,.42)}
 body.dark-hero .hero-hairpin{color:var(--copper-2);opacity:.9}
@@ -67,10 +66,6 @@ body.dark-hero .nav:not(.is-solid) .nav-toggle i::after{background:var(--bone)}
 
 /* 声波：铺在首屏底部 */
 /* 大字铺满整行：像一张海报，而不是一段标题 */
-@media (min-width:900px){
-  body.dark-hero .hero-mark .word{font-size:clamp(110px,21vw,306px);letter-spacing:-.005em}
-  body.dark-hero .hero-mark .cn{padding-top:clamp(16px,2vw,28px)}
-}
 body.dark-hero .hero-say{font-size:clamp(20px,2.15vw,30px)}
 body.dark-hero .hero-hairpin path{stroke-width:3.1}
 .hero-hairpin{overflow:visible}

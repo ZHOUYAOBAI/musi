@@ -144,14 +144,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-bottom:clamp(24px,4vw,56px)}
 .hero-say{font-family:var(--serif);font-size:clamp(19px,2vw,26px);line-height:1.6;max-width:22em;color:var(--ink-2)}
 .hero-say b{color:var(--ink);font-weight:600}
-.hero-mark{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.hero-mark .word{
-  font-family:var(--serif);font-weight:600;
-  font-size:clamp(84px,20.5vw,300px);line-height:.82;letter-spacing:.01em;
-  display:flex;align-items:flex-end;
-}
-.hero-mark .cn{display:flex;align-items:baseline;gap:18px;padding-top:14px;flex-wrap:wrap}
-.hero-mark .cn b{font-family:var(--serif);font-size:clamp(22px,3.2vw,40px);letter-spacing:.2em;font-weight:600}
+.hero-mark{display:flex;flex-direction:row;align-items:flex-end;gap:clamp(20px,3.2vw,52px)}
+.hero-mark .word{display:block;flex:none;line-height:0;transform-origin:50% 100%}
+.hero-mark .hero-logo{display:block;height:clamp(200px,calc(100svh - 565px),460px);width:auto}
+.hero-mark .cn{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:clamp(10px,2vh,24px);flex-wrap:wrap}
+.hero-mark .cn b{font-family:var(--serif);font-size:clamp(26px,3.4vw,48px);letter-spacing:.18em;font-weight:600;line-height:1.1}
 .hero-mark .cn span{font-size:13.5px;letter-spacing:.16em;color:var(--ink-3)}
 .hero-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:clamp(26px,3.4vw,44px)}
 .hero-foot{
@@ -273,7 +270,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .foot h4{font-size:13.5px;letter-spacing:.16em;color:rgba(216,160,106,.9);font-weight:500;margin-bottom:16px}
 .foot ul{display:grid;gap:9px;font-size:14.5px;color:rgba(243,236,224,.78)}
 .foot ul a:hover{color:var(--bone)}
-.foot-brand .lockup{display:block;width:62px;height:128px}
+.foot-brand .lockup{display:block;width:62.3px;height:128px}
 .foot-brand p{margin-top:20px;font-size:14px;line-height:1.9;color:rgba(243,236,224,.66);max-width:26em}
 .foot-bottom{
   margin-top:clamp(40px,5vw,64px);padding-top:22px;border-top:1px solid rgba(243,236,224,.18);
@@ -293,6 +290,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    ============================================================ */
 @keyframes rise{from{opacity:0;translate:0 20px}to{opacity:1;translate:none}}
 @keyframes lineUp{from{transform:translateY(112%);opacity:0}to{transform:none;opacity:1}}
+@keyframes heroLogoIn{from{opacity:0;transform:translateY(30px) scale(.965)}to{opacity:1;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
@@ -305,8 +303,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .js .hero-say,
   .js .hero-actions,
   .js .hero-foot{opacity:0}
-  .js .hero-mark .word .mask>span{transform:translateY(106%);animation:lineUp 1.15s var(--ease-out) .15s forwards}
-  .js .hero-mark .cn{animation:rise .9s var(--ease-out) .62s forwards}
+  .js .hero-mark .hero-logo{opacity:0;animation:heroLogoIn 1.25s var(--ease-out) .12s forwards}
+  .js .hero-mark .cn{opacity:0;animation:rise .9s var(--ease-out) .58s forwards}
   .js .hero-say{animation:rise .9s var(--ease-out) .44s forwards}
   .js .hero-actions{animation:rise .9s var(--ease-out) .78s forwards}
   .js .hero-foot{animation:rise .9s var(--ease-out) .9s forwards}
@@ -336,7 +334,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes pageWipe{to{clip-path:inset(0)}}
 
 @media (prefers-reduced-motion:reduce){
-  [data-reveal],[data-reveal]>*, .hero-mark .word .mask>span, .hero-mark .cn,
+  [data-reveal],[data-reveal]>*, .hero-mark .hero-logo, .hero-mark .cn,
   .hero-say,.hero-actions,.hero-foot,.page-head .wrap>*{opacity:1!important;translate:none!important;transform:none!important;clip-path:none!important;animation:none!important}
   .hairpin path{stroke-dashoffset:0!important;stroke-dasharray:none!important}
 }
@@ -457,6 +455,12 @@ html.from-nav .curtain{transform:translateY(0);transition:none}
   .hero{min-height:auto;padding-bottom:clamp(26px,5vw,44px)}
   .hero-top{margin-bottom:clamp(26px,5vw,44px)}
 }
+@media (max-width:760px){
+  .hero-mark{flex-direction:column;align-items:flex-start;gap:16px}
+  .hero-mark .hero-logo{height:clamp(210px,36vh,310px)}
+  .hero-mark .cn{flex-direction:column;gap:10px;padding-bottom:0}
+  .hero-mark .cn b{font-size:26px}
+}
 @media (max-width:1024px){
   .hero-wire{display:none}
 }
@@ -481,9 +485,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
    ============================================================ */
 
 /* 1 首屏：四枚字母错峰升起，像四个音依次落谱 */
-@media (prefers-reduced-motion:no-preference){
-  .js .hero-mark .word .mask>span{animation-delay:calc(.15s + var(--k,0) * 75ms)}
-}
 
 /* 2 导航：滚过就收窄半档，底部压一道铜线 */
 .nav{height:var(--nav-h);transition:height .42s var(--ease-out),background .35s,border-color .35s}

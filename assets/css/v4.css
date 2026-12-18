@@ -43,8 +43,7 @@ body.dark-hero .hero::after{        /* 顶部压暗、底部收边的舞台暗�
 body.dark-hero .hero-in{z-index:2}
 
 /* 大字每一枚跟着鼠标走不同深度（stage.js 写 transform） */
-body.dark-hero .hero-mark .word{perspective:900px}
-body.dark-hero .hero-mark .mask{will-change:transform}
+body.dark-hero .hero-mark .hero-logo{will-change:transform}
 
 /* 标语逐字落定（stage.js 拆字后加 .hs-ready） */
 @media (prefers-reduced-motion:no-preference){
