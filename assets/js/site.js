@@ -274,6 +274,7 @@
         curtain.style.transition = 'none';
         curtain.classList.add('is-in');
         void curtain.offsetHeight;
+        root.classList.remove('from-nav');   /* 必须摘掉：html.from-nav .curtain 的优先级高于 .is-out，不摘就永远盖在页面上 */
         curtain.style.transition = '';
         requestAnimationFrame(() => {
           curtain.classList.remove('is-in');
