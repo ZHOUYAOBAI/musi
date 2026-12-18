@@ -60,6 +60,12 @@
     bus.connect(ana);
     bus.connect(master);
     master.connect(actx.destination);
+    // 状态一变就同步界面：running 就是出声，suspended 就是等手势
+    actx.onstatechange = function () {
+      if (!audioEl) return;
+      if (actx.state === 'running' && !userMuted) setMode('live');
+      else if (!userMuted) setMode('armed');
+    };
     window.__musiBus = bus;
     window.__musiAna = ana;
     freqData = new Uint8Array(ana.frequencyBinCount);
@@ -141,9 +147,18 @@
 
   function unmute() {
     if (!audioEl) return;
-    if (audioEl.paused) { var p2 = audioEl.play(); if (p2 && p2.catch) p2.catch(function () {}); }
     audioEl.muted = false;
-    if (actx && actx.state !== 'running') { var r = actx.resume(); if (r && r.catch) r.catch(function () {}); }
+    var p2 = audioEl.paused ? audioEl.play() : null;
+    if (p2 && p2.catch) p2.catch(function () {
+      // 被策略打回去：退回静音继续走，等下一次交互
+      audioEl.muted = true;
+      var q = audioEl.play();
+      if (q && q.catch) q.catch(function () {});
+    });
+    if (actx && actx.state !== 'running') {
+      var r = actx.resume();
+      if (r && r.catch) r.catch(function () {});
+    }
   }
 
   /* ---------- 三态机 ---------- */
@@ -214,14 +229,25 @@
   }, 60);
 
   /* ---------- 手势兜底 ---------- */
+  function tryOpen() {
+    if (userMuted || !audioEl) return;
+    if (actx && actx.state !== 'running') {
+      var r = actx.resume();
+      if (r && r.catch) r.catch(function () {});
+    }
+    unmute();
+  }
   function firstGesture(e) {
     if (e && e.target && e.target.closest && e.target.closest('#bgmBtn')) return;
     if (userMuted) return;
-    if (audioEl && audioEl.paused) unmute();
-    if (MODE === 'armed' || MODE === 'off') turnOn(false);
+    if (MODE === 'live' && actx && actx.state === 'running' && !audioEl.paused && !audioEl.muted) return;
+    tryOpen();
   }
-  ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(function (ev) {
+  ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart', 'touchend', 'wheel', 'scroll'].forEach(function (ev) {
     window.addEventListener(ev, firstGesture, { once: false, passive: true });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && !userMuted && MODE !== 'live') tryOpen();
   });
 
   /* ---------- 按钮 ---------- */
@@ -298,6 +324,41 @@
 
   /* ---------- 起跑 ---------- */
   boot();
+  // 站内跳转时浏览器会继承上一次点击的激活，能直接出声就直接出
+  try {
+    if (navigator.userActivation && navigator.userActivation.hasBeenActive && !userMuted) {
+      actx && actx.resume && actx.resume().catch(function () {});
+      unmute();
+    }
+  } catch (e) {}
+
+  /* ---------- 等不到自动播放时，明说一句 ---------- */
+  var hint = null, hintT = null;
+  function showHint() {
+    if (hint || userMuted || MODE === 'live') return;
+    hint = document.createElement('button');
+    hint.className = 'sound-hint';
+    hint.type = 'button';
+    hint.textContent = '点一下，音乐就开';
+    hint.addEventListener('click', function (e) {
+      e.stopPropagation();
+      hideHint();
+      turnOn(false);
+    });
+    document.body.appendChild(hint);
+    requestAnimationFrame(function () { hint.classList.add('on'); });
+  }
+  function hideHint() {
+    if (!hint) return;
+    hint.classList.remove('on');
+    var el = hint; hint = null;
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 420);
+  }
+  hintT = setTimeout(showHint, 3600);
+  var watchLive = setInterval(function () {
+    if (MODE === 'live') { clearInterval(watchLive); hideHint(); clearTimeout(hintT); }
+  }, 500);
+
   if (FIELD) requestAnimationFrame(frame);
   setMode(MODE === 'idle' ? 'armed' : MODE);
 
