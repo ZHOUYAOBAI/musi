@@ -77,23 +77,33 @@
       }
     }
 
-    // 背景音乐：先走 <audio> 直出（对自动播放策略最宽容），
-    // 等 AudioContext 真的 running 了再把同一个元素接进分析图，不拿可视化绑架出声
-    audioEl = new Audio();
-    audioEl.src = MEDIA_URL;
+    // 背景音乐：优先接管页面里的原生 <audio autoplay>（浏览器最宽容的自动播放路径），
+    // 没有才创建；等 AudioContext 真的 running 了再把同一个元素接进分析图，不拿可视化绑架出声
+    audioEl = document.getElementById('bgmAudio');
+    if (!audioEl) {
+      audioEl = new Audio();
+      audioEl.src = MEDIA_URL;
+      audioEl.loop = true;
+      audioEl.preload = 'auto';
+      audioEl.setAttribute('playsinline', '');
+    }
     audioEl.loop = true;
-    audioEl.preload = 'auto';
-    audioEl.setAttribute('playsinline', '');
-    audioEl.muted = true;
-    audioEl.volume = 0;
     window.__musiAudio = audioEl;
+    // 原生 autoplay 若已经放起来了，保持音量直接进入 live；否则先从 0 淡入
+    if (audioEl.paused === false && audioEl.muted === false) {
+      directVol = VOL;
+      audioEl.volume = VOL;
+    } else {
+      audioEl.volume = 0;
+    }
 
     // 跨页续播：跳页时把位置记在 sessionStorage，新页从同一处接上
-    var savedT = 0, savedMute = false, savedAt = 0;
+    var savedT = 0, savedAt = 0;
     try {
       savedT = parseFloat(sessionStorage.getItem('musi_t') || '0') || 0;
-      savedMute = sessionStorage.getItem('musi_mute') === '1';
       savedAt = parseFloat(sessionStorage.getItem('musi_ts') || '0') || 0;
+      // 旧版可能把“被策略拦下”误记成静音：一律清掉，每次打开网站都必须自动出声
+      sessionStorage.removeItem('musi_mute');
     } catch (e) {}
     function seekResume() {
       if (!(savedT > 0.5) || !audioEl.duration) return;
@@ -104,7 +114,7 @@
     }
     if (savedT > 0.5) audioEl.addEventListener('loadedmetadata', seekResume, { once: true });
     if (audioEl.readyState >= 1) seekResume();
-    userMuted = savedMute;
+    userMuted = false;
 
     var lastSave = 0;
     audioEl.addEventListener('timeupdate', function () {
@@ -114,8 +124,6 @@
       try {
         sessionStorage.setItem('musi_t', audioEl.currentTime.toFixed(2));
         sessionStorage.setItem('musi_ts', String(Date.now()));
-        // 只记用户主动静音；被浏览器策略拦下的“待声”不算静音
-        sessionStorage.setItem('musi_mute', userMuted ? '1' : '0');
       } catch (e) {}
     });
     return true;
@@ -177,7 +185,6 @@
 
   function enterLive(fast) {
     if (userMuted || !audioEl) return;
-    if (fast) directVol = Math.min(directVol, 0.04);
     setMode('live');
     whenRunning(function () { if (MODE === 'live') attachGraph(); });
   }
@@ -185,6 +192,12 @@
   // 试声：有声直接 play；被策略打回就静音停放，不弹任何提示
   function tryLive(fast) {
     if (userMuted || !audioEl) return;
+    var already = !audioEl.paused && !audioEl.muted;
+    if (!already) {
+      // 从静音停放或尚未起播里接声：先把音量归到推子 0，避免“啪”一声
+      if (!routed) audioEl.volume = 0;
+      directVol = 0;
+    }
     audioEl.muted = false;
     var p = null;
     try { p = audioEl.play(); } catch (e) {}
@@ -238,7 +251,6 @@
     try {
       sessionStorage.setItem('musi_t', audioEl ? audioEl.currentTime.toFixed(2) : '0');
       sessionStorage.setItem('musi_ts', String(Date.now()));
-      sessionStorage.setItem('musi_mute', '1');
     } catch (e) {}
   }
 
@@ -251,7 +263,7 @@
       var s = cur * cur * (3 - 2 * cur);
       master.gain.value = s;
     } else if (!audioEl.muted) {
-      directVol += (tgt - directVol) * 0.06;
+      directVol += (tgt - directVol) * 0.1;
       var dv = Math.max(0, Math.min(1, directVol));
       audioEl.volume = dv * dv * (3 - 2 * dv);
     }
@@ -346,7 +358,7 @@
     try {
       sessionStorage.setItem('musi_t', audioEl.currentTime.toFixed(2));
       sessionStorage.setItem('musi_ts', String(Date.now()));
-      sessionStorage.setItem('musi_mute', (audioEl.muted || MODE === 'off') ? '1' : '0');
+      sessionStorage.removeItem('musi_mute');
     } catch (e) {}
   });
 
