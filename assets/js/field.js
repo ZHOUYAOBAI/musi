@@ -35,7 +35,7 @@
   var actx = window.__musiCtx || null;
   var master = null, ana = null, freqData = null, bands = null, binHz = 1;
   var MODE = 'idle';           // idle | armed | live | off
-  var VOL = 0.42, cur = 0, want = 0;
+  var VOL = 0.42, cur = 0, directVol = 0, routed = false;
   var MEDIA_URL = 'assets/audio/bgm.mp3';
   var audioEl = null, mediaSrc = null;
   var userMuted = false;   // 用户主动关声后，手势不再自动开
@@ -44,51 +44,48 @@
   var ARP = [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 261.63, 196.00];
 
   function buildAudio() {
-    if (!AC) return false;
-    if (!actx) { try { actx = new AC(); } catch (e) { return false; } }
-    if (master) return true;
+    if (audioEl) return true;
+    if (AC && !actx) { try { actx = new AC(); } catch (e) { actx = null; } }
+    if (actx && !master) {
+      var bus = actx.createGain();
+      bus.gain.value = 1;
+      master = actx.createGain();
+      master.gain.value = 0;
+      ana = actx.createAnalyser();
+      ana.fftSize = 1024;
+      ana.smoothingTimeConstant = 0.35;
+      ana.minDecibels = -94;
+      // 旁链：分析器听"推子之前"的信号，渐入/静音都不影响视觉
+      bus.connect(ana);
+      bus.connect(master);
+      master.connect(actx.destination);
+      actx.onstatechange = function () {
+        if (!audioEl) return;
+        if (actx.state === 'running' && MODE === 'live' && !userMuted && !audioEl.paused && !audioEl.muted) attachGraph();
+      };
+      window.__musiBus = bus;
+      window.__musiAna = ana;
+      freqData = new Uint8Array(ana.frequencyBinCount);
+      binHz = actx.sampleRate / ana.fftSize;   // ← 必须是这个，不是 sampleRate/2/fftSize
 
-    var bus = actx.createGain();
-    bus.gain.value = 1;
-    master = actx.createGain();
-    master.gain.value = 0;
-    ana = actx.createAnalyser();
-    ana.fftSize = 1024;
-    ana.smoothingTimeConstant = 0.35;
-    ana.minDecibels = -94;
-    // 旁链：分析器听"推子之前"的信号，渐入/静音都不影响视觉
-    bus.connect(ana);
-    bus.connect(master);
-    master.connect(actx.destination);
-    // 状态一变就同步界面：running 就是出声，suspended 就是等手势
-    actx.onstatechange = function () {
-      if (!audioEl) return;
-      if (actx.state === 'running' && !userMuted) setMode('live');
-      else if (!userMuted) setMode('armed');
-    };
-    window.__musiBus = bus;
-    window.__musiAna = ana;
-    freqData = new Uint8Array(ana.frequencyBinCount);
-    binHz = actx.sampleRate / ana.fftSize;   // ← 必须是这个，不是 sampleRate/2/fftSize
-
-    // 频段：50–4000Hz 对数分 20 段
-    bands = [];
-    for (var i = 0; i < WAVE_N; i++) {
-      var a = F0 * Math.pow(F1 / F0, i / WAVE_N);
-      var b2 = F0 * Math.pow(F1 / F0, (i + 1) / WAVE_N);
-      bands.push([Math.max(1, Math.floor(a / binHz)), Math.max(2, Math.floor(b2 / binHz))]);
+      // 频段：50–4000Hz 对数分 20 段
+      bands = [];
+      for (var i = 0; i < WAVE_N; i++) {
+        var a = F0 * Math.pow(F1 / F0, i / WAVE_N);
+        var b2 = F0 * Math.pow(F1 / F0, (i + 1) / WAVE_N);
+        bands.push([Math.max(1, Math.floor(a / binHz)), Math.max(2, Math.floor(b2 / binHz))]);
+      }
     }
 
-    // 背景音乐：整段音频，首尾已做淡入淡出，loop 接缝无声
+    // 背景音乐：先走 <audio> 直出（对自动播放策略最宽容），
+    // 等 AudioContext 真的 running 了再把同一个元素接进分析图，不拿可视化绑架出声
     audioEl = new Audio();
     audioEl.src = MEDIA_URL;
     audioEl.loop = true;
     audioEl.preload = 'auto';
     audioEl.setAttribute('playsinline', '');
-    try {
-      mediaSrc = actx.createMediaElementSource(audioEl);
-      mediaSrc.connect(bus);
-    } catch (e) { mediaSrc = null; }
+    audioEl.muted = true;
+    audioEl.volume = 0;
     window.__musiAudio = audioEl;
 
     // 跨页续播：跳页时把位置记在 sessionStorage，新页从同一处接上
@@ -107,7 +104,7 @@
     }
     if (savedT > 0.5) audioEl.addEventListener('loadedmetadata', seekResume, { once: true });
     if (audioEl.readyState >= 1) seekResume();
-    audioEl.__resumeMuted = savedMute;
+    userMuted = savedMute;
 
     var lastSave = 0;
     audioEl.addEventListener('timeupdate', function () {
@@ -117,48 +114,25 @@
       try {
         sessionStorage.setItem('musi_t', audioEl.currentTime.toFixed(2));
         sessionStorage.setItem('musi_ts', String(Date.now()));
-        sessionStorage.setItem('musi_mute', (audioEl.muted || MODE === 'off') ? '1' : '0');
+        // 只记用户主动静音；被浏览器策略拦下的“待声”不算静音
+        sessionStorage.setItem('musi_mute', userMuted ? '1' : '0');
       } catch (e) {}
     });
-
-    // 一进来就起播：先按有声试，被策略打回就静音起播，等第一个手势再开口
-    // 先静音起播（浏览器一定放行），再试着直接出声；被打回就静音续走等手势
-    audioEl.muted = true;
-    var p = audioEl.play();
-    if (p && p.then) {
-      p.then(function () {
-        if (audioEl.__resumeMuted) { userMuted = true; setMode('off'); return; }
-        turnOn(true);
-        audioEl.muted = false;
-        setTimeout(function () {
-          if (audioEl.paused) {
-            audioEl.muted = true;
-            var q = audioEl.play();
-            if (q && q.catch) q.catch(function () {});
-            setMode('armed');
-          }
-        }, 350);
-      }).catch(function () {});
-    } else if (p && p.catch) {
-      p.catch(function () {});
-    }
     return true;
   }
 
-  function unmute() {
-    if (!audioEl) return;
-    audioEl.muted = false;
-    var p2 = audioEl.paused ? audioEl.play() : null;
-    if (p2 && p2.catch) p2.catch(function () {
-      // 被策略打回去：退回静音继续走，等下一次交互
-      audioEl.muted = true;
-      var q = audioEl.play();
-      if (q && q.catch) q.catch(function () {});
-    });
-    if (actx && actx.state !== 'running') {
-      var r = actx.resume();
-      if (r && r.catch) r.catch(function () {});
-    }
+  /* ---------- 接进分析图：只在声场真的跑起来之后才接 ---------- */
+  function attachGraph() {
+    if (routed || !audioEl || !actx || !master || actx.state !== 'running') return false;
+    try {
+      mediaSrc = actx.createMediaElementSource(audioEl);
+      mediaSrc.connect(window.__musiBus);
+      routed = true;
+      cur = directVol;
+      master.gain.value = cur * cur * (3 - 2 * cur);
+      audioEl.volume = 1;
+      return true;
+    } catch (e) { mediaSrc = null; routed = false; return false; }
   }
 
   /* ---------- 三态机 ---------- */
@@ -176,40 +150,90 @@
       else btn.classList.remove('is-hint');
     }
     var tag = FIELD && FIELD.querySelector('.hf-tag span');
-    if (tag) tag.textContent = m === 'live' ? '正在出声' : m === 'off' ? '已静音' : '静音 · 点一下';
+    if (tag) tag.textContent = m === 'live' ? '正在出声' : m === 'off' ? '已静音' : '静音';
+  }
+
+  // 静默停放：浏览器不让出声时，先静音接着走，位置不丢，等任意一次触碰自然接上
+  function parkMuted() {
+    if (!audioEl || userMuted || MODE === 'live') return;
+    audioEl.muted = true;
+    audioEl.volume = 1;
+    if (audioEl.paused) {
+      try {
+        var q = audioEl.play();
+        if (q && q.catch) q.catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  function whenRunning(cb) {
+    if (!actx) return;
+    if (actx.state === 'running') { cb(); return; }
+    try {
+      var r = actx.resume();
+      if (r && r.then) r.then(cb).catch(function () {});
+    } catch (e) {}
+  }
+
+  function enterLive(fast) {
+    if (userMuted || !audioEl) return;
+    if (fast) directVol = Math.min(directVol, 0.04);
+    setMode('live');
+    whenRunning(function () { if (MODE === 'live') attachGraph(); });
+  }
+
+  // 试声：有声直接 play；被策略打回就静音停放，不弹任何提示
+  function tryLive(fast) {
+    if (userMuted || !audioEl) return;
+    audioEl.muted = false;
+    var p = null;
+    try { p = audioEl.play(); } catch (e) {}
+    if (p && p.then) {
+      p.then(function () {
+        if (userMuted) return;
+        enterLive(fast);
+      }).catch(function () {
+        if (userMuted) return;
+        setMode('armed');
+        // 被策略打回的这一拍先别立刻重放，隔半拍再用静音续上（Chrome 会放行）
+        setTimeout(parkMuted, 160);
+      });
+    } else {
+      enterLive(fast);
+    }
+    // 同时尽早点亮 AudioContext（有手势时这一步会成功，可视化随之上线）
+    whenRunning(function () { if (MODE === 'live') attachGraph(); });
   }
 
   function boot() {
     if (!buildAudio()) return setMode('off');
-    setMode(actx.state === 'running' ? 'live' : 'armed');
-    if (actx.state === 'running') turnOn(true);
+    if (userMuted) {
+      audioEl.muted = true;
+      audioEl.volume = 1;
+      setMode('off');
+      return;
+    }
+    // 不先静音、不试探：一进来就按真声起播，浏览器放行就立刻是背景音乐
+    tryLive(true);
+    // 被拦时静默接着走：隔一会儿再试两次静音续播（不弹任何提示）
+    setTimeout(function () { if (!userMuted && MODE !== 'live') parkMuted(); }, 700);
+    setTimeout(function () { if (!userMuted && MODE !== 'live') parkMuted(); }, 2200);
   }
 
   function turnOn(fast) {
-    if (!actx) return;
+    if (!audioEl) return;
     userMuted = false;
-    unmute();
-    want = VOL;
-    var p = actx.resume();
-    if (p && p.then) {
-      p.then(function () {
-        setMode('live');
-        // 220ms 后复核，被策略打回就退回 armed 并提示一次
-        setTimeout(function () {
-          if (actx.state !== 'running') setMode('armed');
-        }, 220);
-      }).catch(function () { setMode('armed'); });
-    } else {
-      setMode(actx.state === 'running' ? 'live' : 'armed');
-    }
-    if (fast) cur = Math.min(cur, 0.05);
+    directVol = 0;
+    if (routed) { cur = 0; master.gain.value = 0; }
+    tryLive(fast);
   }
 
   function turnOff() {
     userMuted = true;
-    want = 0;
+    directVol = 0;
     cur = 0;
     if (master) master.gain.value = 0;
+    if (audioEl) { audioEl.muted = true; audioEl.volume = 0; }
     setMode('off');
     try {
       sessionStorage.setItem('musi_t', audioEl ? audioEl.currentTime.toFixed(2) : '0');
@@ -220,34 +244,37 @@
 
   /* ---------- 音量推子：60ms 一步，smoothstep ---------- */
   setInterval(function () {
-    if (!master) return;
-    if (MODE !== 'live' && want > 0) { /* 等等 */ }
-    var tgt = MODE === 'live' ? VOL : (MODE === 'off' ? 0 : 0);
-    cur += (tgt - cur) * 0.085;
-    var s = cur * cur * (3 - 2 * cur);
-    master.gain.value = s;
+    if (!audioEl) return;
+    var tgt = MODE === 'live' ? VOL : 0;
+    if (routed) {
+      cur += (tgt - cur) * 0.085;
+      var s = cur * cur * (3 - 2 * cur);
+      master.gain.value = s;
+    } else if (!audioEl.muted) {
+      directVol += (tgt - directVol) * 0.06;
+      var dv = Math.max(0, Math.min(1, directVol));
+      audioEl.volume = dv * dv * (3 - 2 * dv);
+    }
   }, 60);
 
-  /* ---------- 手势兜底 ---------- */
-  function tryOpen() {
-    if (userMuted || !audioEl) return;
-    if (actx && actx.state !== 'running') {
-      var r = actx.resume();
-      if (r && r.catch) r.catch(function () {});
-    }
-    unmute();
-  }
+  /* ---------- 无感续声：不弹提示，任意一次触碰就把声音接上 ---------- */
   function firstGesture(e) {
     if (e && e.target && e.target.closest && e.target.closest('#bgmBtn')) return;
-    if (userMuted) return;
-    if (MODE === 'live' && actx && actx.state === 'running' && !audioEl.paused && !audioEl.muted) return;
-    tryOpen();
+    if (userMuted || !audioEl) return;
+    if (MODE === 'live' && !audioEl.paused && !audioEl.muted) {
+      whenRunning(function () { if (MODE === 'live') attachGraph(); });
+      return;
+    }
+    tryLive(false);
   }
-  ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart', 'touchend', 'wheel', 'scroll'].forEach(function (ev) {
-    window.addEventListener(ev, firstGesture, { once: false, passive: true });
+  ['pointerdown', 'pointerup', 'mousedown', 'click', 'keydown', 'touchstart', 'touchend', 'wheel'].forEach(function (ev) {
+    window.addEventListener(ev, firstGesture, { passive: true });
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && !userMuted && MODE !== 'live') tryOpen();
+    if (document.visibilityState === 'visible' && !userMuted) {
+      if (MODE !== 'live') tryLive(false);
+      else whenRunning(function () { if (MODE === 'live') attachGraph(); });
+    }
   });
 
   /* ---------- 按钮 ---------- */
@@ -325,40 +352,13 @@
 
   /* ---------- 起跑 ---------- */
   boot();
-  // 站内跳转时浏览器会继承上一次点击的激活，能直接出声就直接出
+  // 站内跳转时浏览器会继承上一次点击的激活：已经起播的话顺手把声场接上
   try {
     if (navigator.userActivation && navigator.userActivation.hasBeenActive && !userMuted) {
-      actx && actx.resume && actx.resume().catch(function () {});
-      unmute();
+      if (actx && actx.resume) { var ar = actx.resume(); if (ar && ar.catch) ar.catch(function () {}); }
+      if (audioEl && audioEl.paused) tryLive(false);
     }
   } catch (e) {}
-
-  /* ---------- 等不到自动播放时，明说一句 ---------- */
-  var hint = null, hintT = null;
-  function showHint() {
-    if (hint || userMuted || MODE === 'live') return;
-    hint = document.createElement('button');
-    hint.className = 'sound-hint';
-    hint.type = 'button';
-    hint.textContent = '点一下，音乐就开';
-    hint.addEventListener('click', function (e) {
-      e.stopPropagation();
-      hideHint();
-      turnOn(false);
-    });
-    document.body.appendChild(hint);
-    requestAnimationFrame(function () { hint.classList.add('on'); });
-  }
-  function hideHint() {
-    if (!hint) return;
-    hint.classList.remove('on');
-    var el = hint; hint = null;
-    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 420);
-  }
-  hintT = setTimeout(showHint, 3600);
-  var watchLive = setInterval(function () {
-    if (MODE === 'live') { clearInterval(watchLive); hideHint(); clearTimeout(hintT); }
-  }, 500);
 
   if (FIELD) requestAnimationFrame(frame);
   setMode(MODE === 'idle' ? 'armed' : MODE);

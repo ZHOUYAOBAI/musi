@@ -2,6 +2,11 @@
 <html lang="zh-CN">
 <head>
 <script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("musi-nav")){sessionStorage.removeItem("musi-nav");document.documentElement.classList.add("from-nav")}}catch(e){}</script>
+<script>
+/* 声场早启：先建 AudioContext 并乐观 resume；被策略挡下就保持 suspended，等第一次手势 */
+(function(){var A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+try{var c=new A();window.__musiCtx=c;var p=c.resume();if(p&&p.catch)p.catch(function(){});}catch(e){}})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>没有这一页 · MUSI 音乐工作站</title>
