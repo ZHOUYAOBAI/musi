@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("musi-nav")){sessionStorage.removeItem("musi-nav");document.documentElement.classList.add("from-nav")}}catch(e){}</script>
+<script>document.documentElement.classList.add("js");try{if(sessionStorage.getItem("musi-nav")){sessionStorage.removeItem("musi-nav");document.documentElement.classList.add("from-nav")}}catch(e){}if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("dive-on");</script>
 <script>
 /* 声场早启：先建 AudioContext 并乐观 resume；被策略挡下就保持 suspended，等第一次手势 */
 (function(){var A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -16,6 +16,7 @@ try{var c=new A();window.__musiCtx=c;var p=c.resume();if(p&&p.catch)p.catch(func
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/v2.css">
 <link rel="stylesheet" href="assets/css/v4.css">
+<link rel="stylesheet" href="assets/css/v5.css">
 <meta property="og:title" content="MUSI 音乐工作站">
 <meta property="og:description" content="谱子写完，活才做了一半。面向全国承接音乐项目。">
 <meta property="og:type" content="website">
@@ -50,6 +51,7 @@ try{var c=new A();window.__musiCtx=c;var p=c.resume();if(p&&p.catch)p.catch(func
 <main>
   <!-- 首屏 -->
   <section class="hero">
+    <div class="hero-pin">
     <div class="hero-in">
       <div class="hero-top">
         <p class="hero-say">谱子写完，<b>活才做了一半</b>。</p>
@@ -81,7 +83,16 @@ try{var c=new A();window.__musiCtx=c;var p=c.resume();if(p&&p.catch)p.catch(func
         <span>全国接单 <b>线上线下</b></span>
         <span>接 <b>音乐活动 · 合唱排练 · 原创写作 · 作品录制</b></span>
         <span>也做 <b>艺术指导 · 升学 · 留学</b></span>
+        <span class="hero-cue" aria-hidden="true">往下看 <i>↓</i></span>
       </div>
+    </div>
+
+    <div class="dive-copy" aria-hidden="true">
+      <div class="wrapp"><p class="dive-say">谱子写完，<b>活才做了一半</b>。</p></div>
+    </div>
+    <div class="dive-foot" aria-hidden="true">
+      <div class="wrapp"><span>继续往下 <i>↓</i></span></div>
+    </div>
     </div>
   </section>
 
@@ -439,5 +450,6 @@ try{var c=new A();window.__musiCtx=c;var p=c.resume();if(p&&p.catch)p.catch(func
 <script src="assets/js/field2.js"></script>
 <script src="assets/js/field3.js"></script>
 <script src="assets/js/stage.js"></script>
+<script src="assets/js/dive.js"></script>
 </body>
 </html>

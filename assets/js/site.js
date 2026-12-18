@@ -6,7 +6,7 @@
   const nav = document.querySelector('.nav');
   const toggle = document.querySelector('.nav-toggle');
   if (nav) {
-    const onScroll = () => nav.classList.toggle('is-solid', window.scrollY > 30);
+    const onScroll = () => { if (document.documentElement.classList.contains('dive-on')) return; nav.classList.toggle('is-solid', window.scrollY > 30); };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     if (toggle) {

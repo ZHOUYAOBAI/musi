@@ -14,10 +14,11 @@
      1 · 首屏舞台 canvas
      --------------------------------------------------------- */
   function initStage(hero) {
+    var host = hero.querySelector('.hero-pin') || hero;
     var cv = document.createElement('canvas');
     cv.className = 'hero-stage';
     cv.setAttribute('aria-hidden', 'true');
-    hero.insertBefore(cv, hero.firstChild);
+    host.insertBefore(cv, host.firstChild);
     var ctx = cv.getContext('2d');
     if (!ctx) return;
 
@@ -41,7 +42,7 @@
     }
 
     function resize() {
-      var r = hero.getBoundingClientRect();
+      var r = host.getBoundingClientRect();
       W = Math.max(1, Math.round(r.width));
       H = Math.max(1, Math.round(r.height));
       dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -62,7 +63,7 @@
 
     hero.addEventListener('pointermove', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      var r = hero.getBoundingClientRect();
+      var r = host.getBoundingClientRect();
       var x = e.clientX - r.left, y = e.clientY - r.top;
       mouse.x = x; mouse.y = y; mouse.on = true;
       trail.push({ x: x, y: y, t: performance.now() });
@@ -71,7 +72,7 @@
     hero.addEventListener('pointerleave', function () { mouse.on = false; });
     hero.addEventListener('pointerdown', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      var r = hero.getBoundingClientRect();
+      var r = host.getBoundingClientRect();
       rings.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() });
     }, { passive: true });
 
@@ -79,7 +80,7 @@
       var io = new IntersectionObserver(function (es) {
         visible = es[0].isIntersecting;
       }, { threshold: 0.02 });
-      io.observe(hero);
+      io.observe(host);
     } catch (e) {}
 
     function audioLevel() {
@@ -99,7 +100,7 @@
     var t0 = performance.now();
 
     function draw(now) {
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden || hero.classList.contains('dive-under')) return;
       ctx.clearRect(0, 0, W, H);
       var t = (now - t0) / 1000;
       var lv = audioLevel();
@@ -281,9 +282,10 @@
       }
       if (Math.abs(tx - cx) > 0.04 || Math.abs(ty - cy) > 0.04) raf = requestAnimationFrame(loop);
     }
+    var phost = hero.querySelector('.hero-pin') || hero;
     hero.addEventListener('pointermove', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      var r = hero.getBoundingClientRect();
+      var r = phost.getBoundingClientRect();
       tx = ((e.clientX - r.left) / r.width - 0.5) * 2 * -16;
       ty = ((e.clientY - r.top) / r.height - 0.5) * 2 * -10;
       if (!raf) raf = requestAnimationFrame(loop);
