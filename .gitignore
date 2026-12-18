@@ -3,3 +3,4 @@ musi-preview.html
 *.png
 .DS_Store
 !assets/img/og.png
+!assets/img/grain.png

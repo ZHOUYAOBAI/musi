@@ -28,9 +28,16 @@
     return Math.sqrt(s / (buf.length / 4));
   }
 
+  var docEl = document.documentElement;
+  function diveScrolled() {
+    /* 潜入段一开始滚动，就停掉渐强线的 d 重写和大字 scaleY —— 这两样是首屏掉帧的大头 */
+    return docEl.classList.contains('dive-on') && window.scrollY > 2;
+  }
+
   function tick(now) {
     requestAnimationFrame(tick);
     if (reduce || !ptA) return;
+    if (diveScrolled()) return;
 
     var ana = window.__musiAna;
     var live = !!(ana && window.__musiLive);
@@ -56,6 +63,7 @@
 
   if (!reduce) {
     hero.addEventListener('pointermove', function (e) {
+      if (diveScrolled()) return;
       var r = hero.getBoundingClientRect();
       hero.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
       hero.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
@@ -66,6 +74,7 @@
     var raf = 0;
     var paint = function () {
       raf = 0;
+      if (docEl.classList.contains('dive-on')) return;   /* 潜入段由 dive.js 接管 --sy/--so */
       var y = window.scrollY;
       if (y > 1000) return;
       hero.style.setProperty('--sy', Math.min(110, y * 0.2).toFixed(1));

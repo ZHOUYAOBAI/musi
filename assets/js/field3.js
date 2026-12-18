@@ -10,14 +10,20 @@
   root.classList.add('ul-grow');
 
   var sec = em.closest('section') || em;
-  var raf = 0;
+  var raf = 0, lastP = '';
   function update() {
     raf = 0;
+    /* 声明段在首屏（270vh）之后：还没滚到附近就别读布局、别写变量，免得和潜入段抢帧 */
+    if (window.scrollY < innerHeight * 1.5) {
+      if (lastP !== '0.000') { lastP = '0.000'; em.style.setProperty('--g', '0.000'); }
+      return;
+    }
     var r = sec.getBoundingClientRect();
     var vh = innerHeight;
     var p = (vh * 0.95 - r.top) / (vh * 0.58);
     p = Math.max(0, Math.min(1, p));
-    em.style.setProperty('--g', p.toFixed(3));
+    var v = p.toFixed(3);
+    if (v !== lastP) { lastP = v; em.style.setProperty('--g', v); }
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
 

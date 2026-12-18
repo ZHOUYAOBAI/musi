@@ -3,6 +3,13 @@
    往下滚：一条晃动的光的水面从脚边升起来，漫过整块首屏，
    最后挂到顶上变成从水下看到的水面——光柱穿过它落下来。
    全程序生成（canvas 2D），不加载任何外部素材；减少动效时不启用。
+
+   v5.1 顺滑版：
+   - 画布内部分辨率封顶（桌面 1.25×、手机 1×），发光场景放大后观感不变
+   - 光柱、暗角/收边、顶部压暗在 resize 时各烘一张离屏图层，每帧只贴一次
+   - 主水波一帧只算一遍，五层亮线、水波丝、碎光共用
+   - 每帧不再读布局（用 scrollY 换算进度），CSS 变量只在数值变了才写
+   - 滚进潜入段后给首屏挂 dive-moving，v4 舞台画布 / 颗粒 / 大字呼吸暂停
    ============================================================ */
 (function () {
   'use strict';
@@ -21,7 +28,7 @@
   pin.insertBefore(cv, pin.querySelector('.hero-in') || null);
 
   var nav = document.getElementById('nav');
-  var W = 0, H = 0, dpr = 1, pinH = 0, total = 1;
+  var W = 0, H = 0, rs = 1, pinH = 0, total = 1, heroTop = 0, heroH = 0, solidY = 1e18;
   var drawn = false, rz = 0;
 
   var CREAM = '244,242,234';
@@ -143,18 +150,92 @@
     }
   }
 
+  /* ---------- 烘焙图层：光柱场、四角暗角+底部收边、顶部压暗 ---------- */
+  var rayCv = null, rayPad = 0;
+  var frameCv = null, topCv = null, warmGrad = null;
+
+  function buildLayers() {
+    /* 1 · 整片光柱烘成一张：每束的角度/位置/呼吸相位取 t=0 的定格，
+       之后整张图层用慢速左右漂移 + 整体明暗呼吸来“活”。 */
+    rayPad = Math.round(W * 0.03);
+    var rw = W + rayPad * 2, rh = H;
+    rayCv = mkCanvas(Math.max(2, Math.round(rw * rs)), Math.max(2, Math.round(rh * rs)));
+    var rx = rayCv.getContext('2d');
+    rx.setTransform(rs, 0, 0, rs, 0, 0);
+    rx.globalCompositeOperation = 'lighter';
+    for (var r = 0; r < rays.length; r++) {
+      var ray = rays[r];
+      var br = 0.55 + 0.45 * Math.sin(ray.ph);
+      rx.save();
+      rx.globalAlpha = Math.min(0.80, ray.a * (0.5 + 0.5 * br) * 1.42);
+      rx.translate(ray.x + rayPad, -H * 0.01);
+      rx.rotate(ray.ang + Math.sin(ray.ph) * ray.wob);
+      rx.drawImage(spRays[ray.kind], -ray.w / 2, 0, ray.w, ray.len);
+      rx.restore();
+    }
+    rayCv._pad = rayPad; rayCv._w = rw; rayCv._h = rh;
+
+    /* 2 · 四角暗角 + 底部收进下一段的底色（平滑渐变，半分辨率烘即可） */
+    var fs = 0.5;
+    frameCv = mkCanvas(Math.max(2, Math.round(W * fs)), Math.max(2, Math.round(H * fs)));
+    var fx = frameCv.getContext('2d');
+    fx.setTransform(fs, 0, 0, fs, 0, 0);
+    var vg2 = fx.createRadialGradient(W * 0.5, H * 0.4, H * 0.3, W * 0.5, H * 0.4, H * 1.04);
+    vg2.addColorStop(0, 'rgba(7,26,22,0)');
+    vg2.addColorStop(0.64, 'rgba(7,26,22,.09)');
+    vg2.addColorStop(1, 'rgba(7,26,22,.48)');
+    fx.fillStyle = vg2; fx.fillRect(0, 0, W, H);
+    var bf = fx.createLinearGradient(0, H * 0.86, 0, H);
+    bf.addColorStop(0, 'rgba(12,43,38,0)');
+    bf.addColorStop(1, 'rgba(12,43,38,.92)');
+    fx.fillStyle = bf; fx.fillRect(0, H * 0.86, W, H * 0.14);
+
+    /* 3 · 顶部压暗 118px，让导航字站得住 */
+    topCv = mkCanvas(Math.max(2, Math.round(W * fs)), Math.max(2, Math.round(118 * fs)));
+    var tx = topCv.getContext('2d');
+    tx.setTransform(fs, 0, 0, fs, 0, 0);
+    var tg = tx.createLinearGradient(0, 0, 0, 118);
+    tg.addColorStop(0, 'rgba(7,28,24,.64)');
+    tg.addColorStop(0.55, 'rgba(7,28,24,.3)');
+    tg.addColorStop(1, 'rgba(7,28,24,0)');
+    tx.fillStyle = tg; tx.fillRect(0, 0, W, 118);
+
+    /* 4 · 右上角那团暖光（坐标只跟尺寸有关，存成渐变复用） */
+    warmGrad = ctx.createRadialGradient(W * 0.72, H * 0.015, 0, W * 0.72, H * 0.015, W * 0.36);
+    warmGrad.addColorStop(0, 'rgba(255,240,220,.42)');
+    warmGrad.addColorStop(0.32, 'rgba(255,224,192,.18)');
+    warmGrad.addColorStop(1, 'rgba(255,224,192,0)');
+  }
+
+  /* 主水波每帧的采样（x 从 -16 到 W+16，步长 12），五层亮线与碎光共用 */
+  var MSTEP = 12, mainY = new Float32Array(1), mainN = 0;
+  function ensureMain() {
+    var n = Math.ceil((W + 32) / MSTEP) + 1;
+    if (mainN !== n) { mainN = n; mainY = new Float32Array(n); }
+  }
+
   function resize() {
     var r = pin.getBoundingClientRect();
-    W = Math.max(1, Math.round(r.width));
-    H = Math.max(1, Math.round(r.height));
-    dpr = Math.min(1.75, window.devicePixelRatio || 1);
-    if (W < 760) dpr = Math.min(1.5, dpr);
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var nw = Math.max(1, Math.round(r.width));
+    var nh = Math.max(1, Math.round(r.height));
+    if (nw === W && nh === H) { measureSay(); return; }
+    W = nw; H = nh;
+    /* 画布内部分辨率：发光/渐变场景不需要跟满设备像素，封顶省一半以上像素 */
+    rs = Math.min(1.25, window.devicePixelRatio || 1);
+    if (W < 760) rs = Math.min(1, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * rs);
+    cv.height = Math.round(H * rs);
+    ctx.setTransform(rs, 0, 0, rs, 0, 0);
     pinH = r.height;
-    total = Math.max(1, hero.offsetHeight - pinH);
+    heroH = hero.offsetHeight;
+    total = Math.max(1, heroH - pinH);
+    var hr = hero.getBoundingClientRect();
+    heroTop = hr.top + window.scrollY;
+    solidY = heroTop + heroH - pinH * 0.62;
+    drawn = false;
+    ensureMain();
     buildField();
+    buildLayers();
     measureSay();
   }
   function measureSay() {
@@ -179,15 +260,20 @@
     var f1 = 0.0048 + 0.008 * (1 - q);
     var baseY = H * (1.11 - 1.03 * Math.pow(q, 0.94));
     var spd = 0.9 + 0.8 * (1 - q);
+    var x, y, i;
 
-    function waveAt(x, am, fr, ph) {
+    function waveAt(xx, am, fr, ph) {
       var f = f1 * fr;
       return baseY
-        + amp * am * Math.sin(x * f + t * spd + ph)
-        + amp * am * 0.42 * Math.sin(x * f * 2.3 - t * 1.55 + 1.4 + ph * 0.7)
-        + amp * am * 0.18 * Math.sin(x * f * 5.3 + t * 2.3 + 0.5 + ph * 1.3);
+        + amp * am * Math.sin(xx * f + t * spd + ph)
+        + amp * am * 0.42 * Math.sin(xx * f * 2.3 - t * 1.55 + 1.4 + ph * 0.7)
+        + amp * am * 0.18 * Math.sin(xx * f * 5.3 + t * 2.3 + 0.5 + ph * 1.3);
     }
-    var x, y;
+
+    /* 主水波一帧只算一次 */
+    if (appear > 0.002) {
+      for (i = 0; i < mainN; i++) mainY[i] = waveAt(-16 + i * MSTEP, 1, 1, 0);
+    }
 
     /* 1 · 水体：一条软边，从水线往下沉进页面本来的深青绿 */
     if (appear > 0.002) {
@@ -221,11 +307,11 @@
     if (under > 0.002) {
       ctx.save();
 
-      /* 水面之上那一截亮（从底下看到的天） */
+      /* 水面之上那一截亮（从底下看到的天），边界贴着主水波 */
       ctx.globalAlpha = under;
       ctx.beginPath();
       ctx.moveTo(-12, -12); ctx.lineTo(W + 12, -12);
-      for (x = W + 12; x >= -12; x -= 12) ctx.lineTo(x, waveAt(x, 1, 1, 0) - amp * 0.1);
+      for (i = mainN - 1; i >= 0; i--) ctx.lineTo(-16 + i * MSTEP, mainY[i] - amp * 0.1);
       ctx.closePath();
       var cg = ctx.createLinearGradient(0, 0, 0, Math.max(6, baseY + amp));
       cg.addColorStop(0, 'rgba(14,54,47,.8)');
@@ -233,22 +319,14 @@
       cg.addColorStop(1, 'rgba(190,230,216,.86)');
       ctx.fillStyle = cg;
       ctx.fill();
-      ctx.restore();
 
-      /* 右上角那团暖光：水上那盏追光落下来的地方 */
-      ctx.save();
+      /* 右上角那团暖光：水上那盏追光落下来的地方（只填它会亮到的那块） */
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = under;
-      var sg0 = ctx.createRadialGradient(W * 0.72, H * 0.015, 0, W * 0.72, H * 0.015, W * 0.36);
-      sg0.addColorStop(0, 'rgba(255,240,220,.42)');
-      sg0.addColorStop(0.32, 'rgba(255,224,192,.18)');
-      sg0.addColorStop(1, 'rgba(255,224,192,0)');
-      ctx.fillStyle = sg0; ctx.fillRect(0, 0, W, H);
-      ctx.restore();
+      ctx.fillStyle = warmGrad;
+      ctx.fillRect(W * 0.34, 0, W * 0.66, Math.min(H, W * 0.38));
 
       /* 水面下贴着的几团柔光，横向慢慢漂 */
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
       var smearY = baseY + amp + H * 0.06;
       for (var sm = 0; sm < 3; sm++) {
         var sxm = ((t * (7 + sm * 3) + sm * W * 0.37 + W * 0.2) % (W + 500)) - 250;
@@ -256,32 +334,17 @@
         var smw = W * (0.26 - sm * 0.04), smh = H * (0.14 - sm * 0.025);
         ctx.drawImage(spBokeh, sxm - smw / 2, smearY + sm * H * 0.035 - smh / 2, smw, smh);
       }
-      ctx.restore();
 
-      /* 光柱 */
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = under;
-      for (var r = 0; r < rays.length; r++) {
-        var ray = rays[r];
-        var br = 0.55 + 0.45 * Math.sin(t * ray.sp + ray.ph);
-        ctx.save();
-        ctx.globalAlpha = under * ray.a * (0.5 + 0.5 * br);
-        ctx.translate(ray.x + Math.sin(t * 0.11 + ray.ph) * W * 0.012, -H * 0.01);
-        ctx.rotate(ray.ang + Math.sin(t * 0.23 + ray.ph) * ray.wob);
-        ctx.drawImage(spRays[ray.kind], -ray.w / 2, 0, ray.w, ray.len);
-        ctx.restore();
-      }
-      ctx.restore();
+      /* 光柱：整片烘好的图层贴一次，慢速侧移 + 明暗呼吸 */
+      var sway = Math.sin(t * 0.17) * W * 0.006;
+      /* 夹到 1 以内：globalAlpha 超出 [0,1] 会被浏览器忽略，反而沿用上一笔的 0.02，光柱就“消失”了 */
+      ctx.globalAlpha = Math.min(1, under * (0.93 + 0.07 * Math.sin(t * 0.33)));
+      ctx.drawImage(rayCv, -rayCv._pad + sway, 0, rayCv._w, rayCv._h);
 
-      /* 顶部压一点暗，让导航字站得住 */
-      ctx.save();
+      /* 顶部压一点暗，让导航字站得住（普通混合，盖在光柱之上） */
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = under;
-      var tg = ctx.createLinearGradient(0, 0, 0, 118);
-      tg.addColorStop(0, 'rgba(7,28,24,.64)');
-      tg.addColorStop(0.55, 'rgba(7,28,24,.3)');
-      tg.addColorStop(1, 'rgba(7,28,24,0)');
-      ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 118);
+      ctx.drawImage(topCv, 0, 0, W, 118);
       ctx.restore();
     }
 
@@ -291,11 +354,11 @@
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = appear;
 
-      function strip(am, fr, ph, lw, a, col, step) {
+      function strip(lw, a, col) {
         ctx.beginPath();
-        for (var sx = -16; sx <= W + 16; sx += (step || 10)) {
-          var yy = waveAt(sx, am, fr, ph);
-          if (sx === -16) ctx.moveTo(sx, yy); else ctx.lineTo(sx, yy);
+        for (var k = 0; k < mainN; k++) {
+          if (k === 0) ctx.moveTo(-16 + k * MSTEP, mainY[k]);
+          else ctx.lineTo(-16 + k * MSTEP, mainY[k]);
         }
         ctx.lineWidth = lw;
         ctx.strokeStyle = 'rgba(' + col + ',' + a.toFixed(3) + ')';
@@ -328,15 +391,16 @@
       }
 
       var boost = 1 + 0.85 * burst;
-      strip(1, 1, 0, 56, 0.032 * boost, CREAM, 18);
-      strip(1, 1, 0, 24, 0.055 * boost, JADE, 16);
-      strip(1, 1, 0, 9, 0.11 * boost, CREAM, 14);
-      strip(1, 1, 0, 2.6, 0.46 * boost, CREAM, 12);
-      strip(1, 1, 0, 1.1, 0.82, '255,248,240', 12);
+      strip(56, 0.032 * boost, CREAM);
+      strip(24, 0.055 * boost, JADE);
+      strip(9, 0.11 * boost, CREAM);
+      strip(2.6, 0.46 * boost, CREAM);
+      strip(1.1, 0.82, '255,248,240');
 
       /* 水线上的碎光，靠右偏亮，像水上那盏追光的倒影 */
       var sstep = W < 760 ? 14 : 10;
       var sunX = W * 0.72;
+      ctx.fillStyle = 'rgb(255,238,214)';
       for (var sx2 = -4; sx2 < W + 8; sx2 += sstep) {
         var gauss = Math.exp(-Math.pow((sx2 - sunX) / (W * 0.24), 2));
         var cluster = 0.45 + 0.55 * Math.sin(sx2 * 0.007 + t * 0.5) * Math.sin(sx2 * 0.019 - t * 0.8 + 1);
@@ -345,7 +409,7 @@
         if (k > 0.16) {
           var rr = (k - 0.16) * (3.6 + 3.4 * (1 - q)) * (0.8 + gauss * 0.9);
           var yy2 = waveAt(sx2, 1, 1, 0);
-          ctx.fillStyle = 'rgba(255,238,214,' + Math.min(0.92, 0.25 + k * 1.6).toFixed(3) + ')';
+          ctx.globalAlpha = appear * Math.min(0.92, 0.25 + k * 1.6);
           ctx.beginPath();
           ctx.ellipse(sx2, yy2, rr * 2.1, rr * 0.62, 0, 0, 6.283);
           ctx.fill();
@@ -354,13 +418,14 @@
 
       /* 追光落点那一片金屑：只在水面挂到上方以后才显出来 */
       if (under > 0.01) {
+        ctx.fillStyle = 'rgb(255,232,200)';
         for (var gi = 0; gi < sparks.length && gi < 48; gi++) {
           var gp = sparks[gi];
           var gx = sunX + (gp.ph / 6.283 - 0.5) * W * 0.52;
           var gy = waveAt(gx, 1, 1, 0) + gp.dy * amp * 1.8 + 1.5;
           var gpulse = Math.sin(t * gp.sp * 1.3 + gp.ph * 3);
           if (gpulse < 0.15) continue;
-          ctx.fillStyle = 'rgba(255,232,200,' + (under * gp.a * gpulse * 0.95).toFixed(3) + ')';
+          ctx.globalAlpha = appear * under * gp.a * gpulse * 0.95;
           ctx.beginPath();
           ctx.ellipse(gx, gy, gp.rx * 1.5 * (0.5 + gpulse * 0.6), gp.ry * 1.1, (gp.ph % 0.3) - 0.15, 0, 6.283);
           ctx.fill();
@@ -369,7 +434,7 @@
       ctx.restore();
     }
 
-    /* 4 · 水下的浮尘、散景、水面碎光 */
+    /* 4 · 水下的浮尘、散景 */
     if (under > 0.002) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -380,34 +445,24 @@
         ctx.globalAlpha = under * bo.a * (0.6 + 0.4 * Math.sin(t * 0.8 + bo.ph));
         ctx.drawImage(spBokeh, bx - bo.r, by - bo.r, bo.r * 2, bo.r * 2);
       }
+      ctx.fillStyle = 'rgb(244,242,234)';
       for (var m = 0; m < motes.length; m++) {
         var mo = motes[m];
         var my = ((mo.y - t * mo.vy) % H + H) % H;
         var mx = mo.x + Math.sin(t * 0.5 + mo.ph) * mo.sw;
         var ma = under * mo.a * (0.55 + 0.45 * Math.sin(t * mo.tw + mo.ph));
         if (ma <= 0.01) continue;
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(244,242,234,' + ma.toFixed(3) + ')';
+        ctx.globalAlpha = ma;
         ctx.beginPath(); ctx.arc(mx, my, mo.r, 0, 6.283); ctx.fill();
       }
-      ctx.globalAlpha = 1;
       ctx.restore();
     }
 
-    /* 5 · 收边：四角压暗 + 底部收进下一段的底色 */
+    /* 5 · 收边：四角压暗 + 底部收进下一段的底色（烘好的一张贴上去） */
     if (appear > 0.002) {
       ctx.save();
       ctx.globalAlpha = appear;
-      var vg2 = ctx.createRadialGradient(W * 0.5, H * 0.4, H * 0.3, W * 0.5, H * 0.4, H * 1.04);
-      vg2.addColorStop(0, 'rgba(7,26,22,0)');
-      vg2.addColorStop(0.64, 'rgba(7,26,22,.09)');
-      vg2.addColorStop(1, 'rgba(7,26,22,.48)');
-      ctx.fillStyle = vg2; ctx.fillRect(0, 0, W, H);
-
-      var bf = ctx.createLinearGradient(0, H * 0.86, 0, H);
-      bf.addColorStop(0, 'rgba(12,43,38,0)');
-      bf.addColorStop(1, 'rgba(12,43,38,.92)');
-      ctx.fillStyle = bf; ctx.fillRect(0, H * 0.86, W, H * 0.14);
+      ctx.drawImage(frameCv, 0, 0, W, H);
       ctx.restore();
     }
   }
@@ -415,33 +470,44 @@
   /* ============================================================
      滚动 → 进度 → DOM 变量 + 画布
      ============================================================ */
-  function updateVars(p, hr) {
+  var last = { fo: '', dy: '', ds: '', din: '', din2: '', past: null, under: null, moving: null, solid: null };
+  function setVar(k, v) {
+    if (last[k] !== v) { last[k] = v; hero.style.setProperty(k, v); }
+  }
+  function setCls(key, cls, on) {
+    if (last[key] === on) return;
+    last[key] = on;
+    hero.classList.toggle(cls, on);
+  }
+  function updateVars(p, y) {
     var fo = smooth(0.035, 0.3, p);
-    hero.style.setProperty('--fo', fo.toFixed(3));
-    hero.style.setProperty('--dy', (-72 * fo).toFixed(1) + 'px');
-    hero.style.setProperty('--ds', (1 + 0.13 * fo).toFixed(4));
-    hero.style.setProperty('--din', smooth(0.6, 0.77, p).toFixed(3));
-    hero.style.setProperty('--din2', smooth(0.72, 0.88, p).toFixed(3));
-    hero.classList.toggle('dive-past', p > 0.2);
-    if (nav) nav.classList.toggle('is-solid', window.scrollY > 30 && hr.bottom < pinH * 0.62);
+    setVar('--fo', fo.toFixed(3));
+    setVar('--dy', (-72 * fo).toFixed(1) + 'px');
+    setVar('--ds', (1 + 0.13 * fo).toFixed(4));
+    setVar('--din', smooth(0.6, 0.77, p).toFixed(3));
+    setVar('--din2', smooth(0.72, 0.88, p).toFixed(3));
+    setCls('past', 'dive-past', p > 0.2);
+    setCls('under', 'dive-under', p > 0.43);
+    setCls('moving', 'dive-moving', p > 0.05);   /* 暂停 v4 舞台画布 / 大字呼吸 / 颗粒动画 */
+    if (nav) {
+      var solid = y > 30 && y > solidY;
+      if (last.solid !== solid) { last.solid = solid; nav.classList.toggle('is-solid', solid); }
+    }
   }
 
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
-    var t = now / 1000;
-    var hr = hero.getBoundingClientRect();
-    var p = c01(-hr.top / total);
-    updateVars(p, hr);
-    var inView = hr.bottom > 0 && hr.top < pinH * 0.999;
-    if (!inView) return;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var p = c01((y - heroTop) / total);
+    updateVars(p, y);
+    /* 首屏整段都滚出去了：不读布局、不画画 */
+    if (y >= heroTop + heroH || y + pinH <= heroTop) return;
     if (p <= 0.0005) {
       if (drawn) { ctx.clearRect(0, 0, W, H); drawn = false; }
-      hero.classList.remove('dive-under');
       return;
     }
-    hero.classList.toggle('dive-under', p > 0.43);
-
+    var t = now / 1000;
     ctx.clearRect(0, 0, W, H);
     drawScene(t, p);
     drawn = true;

@@ -9,6 +9,11 @@
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var docEl = document.documentElement;
+  /* 潜入滚动开始后，首屏的鼠标视差/指挥棒轨迹不再响应，免得和滚动抢帧 */
+  function diveScrolled() {
+    return docEl.classList.contains('dive-on') && window.scrollY > 2;
+  }
 
   /* ---------------------------------------------------------
      1 · 首屏舞台 canvas
@@ -62,6 +67,7 @@
     window.addEventListener('resize', onResize);
 
     hero.addEventListener('pointermove', function (e) {
+      if (diveScrolled()) return;
       if (e.pointerType && e.pointerType !== 'mouse') return;
       var r = host.getBoundingClientRect();
       var x = e.clientX - r.left, y = e.clientY - r.top;
@@ -71,6 +77,7 @@
     }, { passive: true });
     hero.addEventListener('pointerleave', function () { mouse.on = false; });
     hero.addEventListener('pointerdown', function (e) {
+      if (diveScrolled()) return;
       if (e.pointerType && e.pointerType !== 'mouse') return;
       var r = host.getBoundingClientRect();
       rings.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() });
@@ -100,7 +107,7 @@
     var t0 = performance.now();
 
     function draw(now) {
-      if (!visible || document.hidden || hero.classList.contains('dive-under')) return;
+      if (!visible || document.hidden || hero.classList.contains('dive-under') || hero.classList.contains('dive-moving')) return;
       ctx.clearRect(0, 0, W, H);
       var t = (now - t0) / 1000;
       var lv = audioLevel();
@@ -284,6 +291,7 @@
     }
     var phost = hero.querySelector('.hero-pin') || hero;
     hero.addEventListener('pointermove', function (e) {
+      if (diveScrolled()) return;
       if (e.pointerType && e.pointerType !== 'mouse') return;
       var r = phost.getBoundingClientRect();
       tx = ((e.clientX - r.left) / r.width - 0.5) * 2 * -16;

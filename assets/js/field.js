@@ -270,6 +270,7 @@
     requestAnimationFrame(frame);
     if (REDUCED) return;
     if (!ana) return;
+    if (document.documentElement.classList.contains('dive-on') && window.scrollY > 2) return;  /* 潜入滚动时不抢帧 */
 
     ana.getByteFrequencyData(freqData);
 
