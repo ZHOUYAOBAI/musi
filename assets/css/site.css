@@ -614,3 +614,50 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   ::-webkit-scrollbar-thumb{background:rgba(184,123,72,.42);border-radius:9px;border:3px solid var(--bone)}
   ::-webkit-scrollbar-thumb:hover{background:rgba(184,123,72,.62)}
 }
+
+/* ============================================================
+   v6 · 首页沉浸体验入口（水银谱号 → experience.html）
+   ============================================================ */
+.exp-entry{
+  position:relative;overflow:hidden;color:#F3ECE0;
+  background:
+    radial-gradient(90% 130% at 82% 16%,#17463d 0%,rgba(12,43,38,0) 58%),
+    linear-gradient(160deg,#0C2B26 0%,#0A2420 52%,#061613 100%);
+  padding-block:clamp(64px,8vw,120px);
+}
+.exp-entry::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(216,160,106,.55) 30%,rgba(216,160,106,.55) 70%,transparent);
+}
+.exp-entry-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.56fr);align-items:center;gap:clamp(20px,4vw,72px)}
+.exp-entry-k{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;color:#D8A06A}
+.exp-entry-k::before{content:"";width:26px;height:1px;background:#D8A06A;opacity:.8}
+.exp-entry-t{margin-top:18px;font-family:var(--serif);font-weight:600;font-size:clamp(54px,6.4vw,104px);line-height:.98;letter-spacing:.04em;color:#F3ECE0}
+.exp-entry-t span{display:block}
+.exp-entry-p{margin-top:clamp(16px,2vw,26px);max-width:31em;font-size:clamp(15.5px,1.35vw,18px);line-height:1.8;color:rgba(243,236,224,.74)}
+.exp-entry .exp-entry-btn{margin-top:clamp(24px,2.8vw,38px);background:#D8A06A;border-color:#D8A06A;color:#0C2B26}
+.exp-entry .exp-entry-btn:hover{background:#E7B98A;border-color:#E7B98A;color:#0C2B26}
+.exp-entry-mark{display:block;justify-self:center;height:clamp(320px,38vw,500px);width:auto}
+.exp-entry-mark svg{display:block;height:100%;width:auto;filter:drop-shadow(0 22px 44px rgba(0,0,0,.45)) drop-shadow(0 0 26px rgba(216,160,106,.16))}
+@media (prefers-reduced-motion:no-preference){
+  .exp-entry-mark svg{animation:expMarkFloat 7.5s ease-in-out infinite}
+}
+@keyframes expMarkFloat{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-12px) rotate(1.4deg)}}
+@media (hover:hover) and (pointer:fine){
+  .exp-entry-mark svg{transition:transform .5s var(--ease-out);animation:none}
+  .exp-entry-mark:hover svg{transform:translateY(-6px) scale(1.03) rotate(0deg)}
+}
+@media (max-width:760px){
+  .exp-entry-in{grid-template-columns:minmax(0,1fr);gap:10px}
+  .exp-entry-mark{order:-1;justify-self:start;height:min(44vw,180px);margin-bottom:2px}
+  .exp-entry-mark svg{filter:drop-shadow(0 12px 22px rgba(0,0,0,.4))}
+}
+@media (prefers-reduced-motion:reduce){
+  .exp-entry-mark svg{animation:none}
+}
+
+/* 深色首屏顶部展开移动菜单：菜单底色是米纸，链接改回墨色（原来沿用首屏浅色字，白底白字看不见） */
+@media (max-width:920px){
+  body.dark-hero .nav:not(.is-solid)[data-open="true"] .nav-links a{color:var(--ink)}
+  body.dark-hero .nav:not(.is-solid)[data-open="true"] .nav-links a:hover{color:var(--copper)}
+}
