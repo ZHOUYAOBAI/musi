@@ -1,0 +1,144 @@
+/* ============================================================
+   MUSI · v6 · experience.html（沉浸体验页）
+   深青绿为底，一口巨型水银谱号浮在舞台中央：
+   按住拖一下，散成一场音符雨；松手，它自己回来。
+   仅 experience.html 引用，不影响五页。
+   ============================================================ */
+
+:root{
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --paper:#F3ECE0;
+  --teal:#0C2B26;
+  --teal-0:#061613;
+  --teal-2:#123830;
+  --gold:#D8A06A;
+  --copper:#B87B48;
+  --wine:#561C25;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--teal);color:var(--paper);
+  font-family:var(--sans);font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+  -webkit-user-select:none;user-select:none;
+}
+a{color:inherit;text-decoration:none}
+h1,p{margin:0}
+
+/* ---------- 舞台 ---------- */
+.exp{
+  position:relative;width:100%;height:100vh;height:100svh;min-height:540px;overflow:hidden;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding:clamp(18px,3.2vw,38px) clamp(20px,4.2vw,64px) clamp(16px,3vh,30px);
+  cursor:grab;touch-action:none;
+  background:
+    radial-gradient(95% 78% at 62% 46%, rgba(30,78,68,.52) 0%, rgba(12,43,38,0) 62%),
+    radial-gradient(130% 110% at 50% 112%, #05120f 0%, rgba(5,18,15,0) 56%),
+    linear-gradient(180deg,#0b2723 0%, #0C2B26 46%, #08201c 100%);
+}
+.exp.is-dragging{cursor:grabbing}
+.exp,.exp *{touch-action:none}
+
+.exp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+
+.exp-grain{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:url(../img/grain.png) center/300px 300px repeat;
+  opacity:.15;mix-blend-mode:overlay;
+}
+
+/* ---------- 顶栏 ---------- */
+.exp-nav{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.exp-brand{display:inline-flex;align-items:center;gap:10px}
+.exp-brand img{width:63px;height:18px;display:block}
+.exp-brand span{font-size:11.5px;letter-spacing:.16em;color:rgba(243,236,224,.5);padding-left:2px}
+.exp-back{
+  display:inline-flex;align-items:center;gap:9px;padding:8px 0;
+  font-size:13.5px;letter-spacing:.08em;color:rgba(243,236,224,.62);
+  transition:color .25s;
+}
+.exp-back i{font-style:normal;display:inline-block;transition:transform .22s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .exp-back:hover{color:var(--paper)}
+  .exp-back:hover i{transform:translateX(-4px)}
+}
+
+/* ---------- 主区：文案 + 舞台锚点 ---------- */
+.exp-main{
+  position:relative;z-index:3;min-height:0;
+  display:grid;grid-template-columns:minmax(280px,.82fr) 1.18fr;align-items:center;
+  column-gap:clamp(8px,2vw,40px);
+}
+.exp-copy{position:relative;pointer-events:none;padding-bottom:2vh}
+.exp-eyebrow{
+  display:inline-flex;align-items:center;gap:12px;
+  font-size:11.5px;letter-spacing:.3em;color:var(--gold);
+  font-variant-numeric:tabular-nums;
+}
+.exp-eyebrow::before{content:"";width:26px;height:1px;background:var(--gold);opacity:.8}
+.exp-title{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(52px,6.6vw,104px);line-height:1.04;letter-spacing:.03em;
+  margin-top:clamp(14px,2.2vh,26px);
+  text-wrap:balance;
+}
+.exp-title span{display:block}
+.exp-sub{
+  margin-top:clamp(16px,3vh,30px);
+  font-size:14.5px;line-height:2;letter-spacing:.04em;color:rgba(243,236,224,.6);
+  max-width:26em;
+}
+
+/* 舞台锚点：只用来量矩形，画布在它之上铺满全屏 */
+.exp-stage{position:relative;align-self:stretch;height:100%;min-height:0;pointer-events:none}
+.exp-fallback{
+  display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  height:92%;width:auto;overflow:visible;
+}
+.exp-fallback path{fill:var(--paper);fill-opacity:.92}
+.no-webgl .exp-canvas{display:none}
+.no-webgl .exp-fallback{display:block}
+
+/* ---------- 底栏 ---------- */
+.exp-foot{
+  position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:18px;
+  font-size:12.5px;letter-spacing:.1em;color:rgba(243,236,224,.42);
+}
+.exp-hint{display:inline-flex;align-items:center;gap:11px;color:rgba(243,236,224,.72);transition:color .5s}
+.exp-hint i{
+  width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none;
+  animation:expPulse 2.4s var(--ease-out) infinite;
+}
+@keyframes expPulse{
+  0%{box-shadow:0 0 0 0 rgba(216,160,106,.55)}
+  70%,100%{box-shadow:0 0 0 11px rgba(216,160,106,0)}
+}
+.exp.is-touched .exp-hint{color:rgba(243,236,224,.46)}
+.exp-meta{white-space:nowrap}
+.exp-meta b{font-weight:400;color:rgba(243,236,224,.62)}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width:760px){
+  .exp{padding:16px 20px 16px}
+  .exp-main{
+    grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);
+    align-items:start;column-gap:0;
+  }
+  .exp-copy{padding-top:clamp(18px,4.4vh,44px);padding-bottom:0}
+  .exp-title{font-size:clamp(40px,11.6vw,58px);margin-top:12px}
+  .exp-title span{display:inline}
+  .exp-sub{margin-top:12px;font-size:13px;line-height:1.85}
+  .exp-sub br{display:none}
+  .exp-stage{min-height:0}
+  .exp-meta{display:none}
+  .exp-hint{font-size:12px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .exp-hint i{animation:none;box-shadow:0 0 0 0 rgba(216,160,106,.45)}
+  .exp-back i,.exp-back{transition:none}
+}

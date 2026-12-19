@@ -1,7 +1,8 @@
 /* ============================================================
    MUSI · 首屏
    渐强符号是这页的签名：声音越大，它张得越开。
-   其余只有三件小事——柔光跟着鼠标、大字随音量轻轻呼吸、滚动时上浮。
+   其余只有两件小事——大字随音量轻轻呼吸、滚动时上浮。
+   潜入段一滚起来 / 页面不在视口，循环就停，由 scroll 唤醒。
    ============================================================ */
 (function () {
   'use strict';
@@ -34,10 +35,10 @@
     return docEl.classList.contains('dive-on') && window.scrollY > 2;
   }
 
+  var tickRaf = 0;
   function tick(now) {
-    requestAnimationFrame(tick);
-    if (reduce || !ptA) return;
-    if (diveScrolled()) return;
+    tickRaf = 0;
+    if (reduce || !ptA || document.hidden || diveScrolled()) return;
 
     var ana = window.__musiAna;
     var live = !!(ana && window.__musiLive);
@@ -58,16 +59,13 @@
       var sc = 1 + ampS * 0.009;
       word.style.transform = 'scaleY(' + sc.toFixed(4) + ')';
     }
+    tickRaf = requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
-
-  if (!reduce) {
-    hero.addEventListener('pointermove', function (e) {
-      if (diveScrolled()) return;
-      var r = hero.getBoundingClientRect();
-      hero.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
-      hero.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
-    }, { passive: true });
+  function kickTick() { if (!tickRaf) tickRaf = requestAnimationFrame(tick); }
+  kickTick();
+  if (!reduce && ptA) {
+    window.addEventListener('scroll', kickTick, { passive: true });
+    document.addEventListener('visibilitychange', kickTick);
   }
 
   if (!reduce) {

@@ -24,9 +24,7 @@ body{font-size:16.5px;letter-spacing:.005em}
 
 /* ---------- 去掉上一版的装饰性噪音 ---------- */
 .h1[data-n]::before{display:none}
-.marquee{display:none}
 body::after{display:none}          /* 纸纹不要了 */
-.hf-wave,.hf-tag{display:none}
 
 /* ---------- 首屏：深青绿 + 声波 ---------- */
 body.dark-hero .hero{
@@ -34,11 +32,6 @@ body.dark-hero .hero{
   color:var(--bone);
   justify-content:flex-end;
   padding-bottom:clamp(26px,5vh,52px);
-}
-body.dark-hero .hero::before{      /* 鼠标柔光 */
-  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(560px circle at var(--mx,50%) var(--my,40%),rgba(244,242,234,.07),transparent 62%);
-  transition:background .18s linear;
 }
 body.dark-hero .hero-say{color:rgba(244,242,234,.66)}
 body.dark-hero .hero-say b{color:var(--bone)}
@@ -78,8 +71,6 @@ body.dark-hero .hero-hairpin path{stroke-width:3.1}
 .sec:not(.field-wine):not(.field-sage):not(.score-lab) .lead{color:var(--ink-2)}
 .yr,.flow-step .out,h4{letter-spacing:.04em}
 .svc-row .o{color:var(--ink-3)}
-.work .yr{color:var(--ink-3)}
-.work:hover .yr{color:var(--copper)}
 a:hover{color:var(--wine)}
 
 .btn{background:var(--wine);color:var(--bone);border:1px solid var(--wine);border-radius:0}
@@ -93,9 +84,8 @@ a:hover{color:var(--wine)}
 .bgm-bars i{background:rgba(244,242,234,.5)}
 .bgm-btn[data-mode="live"] .bgm-bars{background:rgba(244,242,234,.94);border-color:rgba(244,242,234,.94)}
 .bgm-btn[data-mode="live"] .bgm-bars i{background:var(--wine)}
-.bgm-btn[data-mode="armed"] .bgm-bars{animation:bgmArm2 2.8s ease-in-out infinite}
+body.dark-hero .bgm-btn[data-mode="armed"] .bgm-bars::after{border-color:rgba(244,242,234,.62)}
 .bgm-lab{color:rgba(244,242,234,.6)}
-@keyframes bgmArm2{0%,100%{border-color:rgba(244,242,234,.2)}55%{border-color:rgba(244,242,234,.55)}}
 
 /* ---------- 人名：不用方框，用一道细线和一个角色 ---------- */
 .bio-head h2{letter-spacing:.01em}
@@ -154,10 +144,6 @@ a:hover .no{color:var(--copper)}
   .bio-cols{grid-template-columns:1.35fr .9fr}
 }
 
-/* 年表年份：灰着，别让七行红字排成一片 */
-.year-row .y{color:var(--ink-3)}
-.year-row:hover .y{color:var(--copper)}
-
 /* 手机：声场按钮别压字，声明段字号收一档 */
 @media (max-width:760px){
   .field-wine .statement{font-size:clamp(22px,6.6vw,30px);padding-right:52px}
@@ -182,14 +168,7 @@ body.dark-hero .nav:not(.is-solid) .nav-cta:hover{background:rgba(244,242,234,.1
 .field-wine .btn-line{color:var(--bone);border-color:rgba(244,242,234,.34)}
 .field-wine .btn-line:hover{background:rgba(244,242,234,.1);border-color:rgba(244,242,234,.62)}
 
-/* 跨页后等一次手势才有声：按钮轻轻提示一下，不打断阅读 */
-@keyframes bgmHint {
-  0%   { box-shadow: 0 0 0 0 rgba(178,58,38,.42); }
-  70%  { box-shadow: 0 0 0 14px rgba(178,58,38,0); }
-  100% { box-shadow: 0 0 0 0 rgba(178,58,38,0); }
-}
-.bgm-btn.is-hint { animation: bgmHint 2.6s ease-out 2; }
-@media (prefers-reduced-motion: reduce) { .bgm-btn.is-hint { animation: none; } }
+/* 跨页后等一次手势才有声：提示圈由 .bgm-bars::after 的 bgmRing 负责（见 site.css） */
 
 /* 页脚补充信息：事务性的，不抢 */
 .foot-brand .foot-meta{margin-top:18px;font-size:13px;line-height:1.95;color:rgba(244,242,234,.48)}
@@ -280,10 +259,6 @@ body.dark-hero .hero-mark .cn span{color:rgba(244,242,234,.62)}
 .btn:active,.btn-line:active,.nav-cta:active{transform:scale(.975)}
 @keyframes settleIn{from{letter-spacing:.065em;opacity:.35}to{letter-spacing:.02em;opacity:1}}
 .js [data-reveal].is-in .h1,.js [data-reveal].is-in .h2{animation:settleIn .72s var(--ease-out) both}
-@media (hover:hover) and (pointer:fine){
-  .svc-row .t{transition:color .32s,transform .32s var(--ease-out)}
-  .svc-row:hover .t{transform:translateX(8px)}
-}
 
 /* 11 · 左侧渐强轨：浅底上改成墨色，朱砂跟着进度 */
 .rail i{background:rgba(20,32,29,.14);opacity:1}

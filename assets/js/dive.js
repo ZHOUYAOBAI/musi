@@ -9,7 +9,8 @@
    - 光柱、暗角/收边、顶部压暗在 resize 时各烘一张离屏图层，每帧只贴一次
    - 主水波一帧只算一遍，五层亮线、水波丝、碎光共用
    - 每帧不再读布局（用 scrollY 换算进度），CSS 变量只在数值变了才写
-   - 滚进潜入段后给首屏挂 dive-moving，v4 舞台画布 / 颗粒 / 大字呼吸暂停
+   - 滚进潜入段后给首屏挂 dive-moving，v4 舞台画布 / 大字呼吸暂停
+   - 首屏滚出视口或停在顶部时循环自停，由 scroll / resize / visibilitychange 唤醒
    ============================================================ */
 (function () {
   'use strict';
@@ -19,6 +20,7 @@
   var hero = document.querySelector('.hero');
   var pin = hero && hero.querySelector('.hero-pin');
   if (!hero || !pin) { root.classList.remove('dive-on'); return; }
+  var heroIn = hero.querySelector('.hero-in');
 
   var cv = document.createElement('canvas');
   cv.className = 'dive-stage';
@@ -470,9 +472,16 @@
   /* ============================================================
      滚动 → 进度 → DOM 变量 + 画布
      ============================================================ */
-  var last = { fo: '', dy: '', ds: '', din: '', din2: '', past: null, under: null, moving: null, solid: null };
+  var last = { din: '', din2: '', past: null, under: null, moving: null, solid: null };
+  var lastIn = { fo: '', dy: '', ds: '' };
   function setVar(k, v) {
     if (last[k] !== v) { last[k] = v; hero.style.setProperty(k, v); }
+  }
+  /* --fo / --dy / --ds 只被 .hero-in 及其子元素读，写到 .hero-in 自己身上，不连累 hero 下别的子树 */
+  function setIn(k, prop, v) {
+    if (lastIn[k] === v) return;
+    lastIn[k] = v;
+    if (heroIn) heroIn.style.setProperty(prop, v);
   }
   function setCls(key, cls, on) {
     if (last[key] === on) return;
@@ -481,47 +490,55 @@
   }
   function updateVars(p, y) {
     var fo = smooth(0.035, 0.3, p);
-    setVar('--fo', fo.toFixed(3));
-    setVar('--dy', (-72 * fo).toFixed(1) + 'px');
-    setVar('--ds', (1 + 0.13 * fo).toFixed(4));
+    setIn('fo', '--fo', fo.toFixed(3));
+    setIn('dy', '--dy', (-72 * fo).toFixed(1) + 'px');
+    setIn('ds', '--ds', (1 + 0.13 * fo).toFixed(4));
     setVar('--din', smooth(0.6, 0.77, p).toFixed(3));
     setVar('--din2', smooth(0.72, 0.88, p).toFixed(3));
     setCls('past', 'dive-past', p > 0.2);
     setCls('under', 'dive-under', p > 0.43);
-    setCls('moving', 'dive-moving', p > 0.05);   /* 暂停 v4 舞台画布 / 大字呼吸 / 颗粒动画 */
+    setCls('moving', 'dive-moving', p > 0.05);   /* 暂停 v4 舞台画布 / 大字呼吸 */
     if (nav) {
       var solid = y > 30 && y > solidY;
       if (last.solid !== solid) { last.solid = solid; nav.classList.toggle('is-solid', solid); }
     }
   }
 
-  function frame(now) {
+  var running = false;
+  function queue() {
+    if (running || document.hidden) return;
+    running = true;
     requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    running = false;
     if (document.hidden) return;
     var y = window.scrollY || window.pageYOffset || 0;
     var p = c01((y - heroTop) / total);
     updateVars(p, y);
-    /* 首屏整段都滚出去了：不读布局、不画画 */
+    /* 首屏整段滚出去 / 停在顶部：不排下一帧，等 scroll / resize 唤醒 */
     if (y >= heroTop + heroH || y + pinH <= heroTop) return;
     if (p <= 0.0005) {
       if (drawn) { ctx.clearRect(0, 0, W, H); drawn = false; }
       return;
     }
-    var t = now / 1000;
     ctx.clearRect(0, 0, W, H);
-    drawScene(t, p);
+    drawScene(now / 1000, p);
     drawn = true;
+    queue();
   }
+  window.addEventListener('scroll', queue, { passive: true });
+  document.addEventListener('visibilitychange', queue);
 
   /* ---------- 起跑 ---------- */
   resize();
   window.addEventListener('resize', function () {
     if (rz) return;
-    rz = requestAnimationFrame(function () { rz = 0; resize(); });
+    rz = requestAnimationFrame(function () { rz = 0; resize(); queue(); });
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(measureSay, 60); });
   setTimeout(measureSay, 900);
   setTimeout(measureSay, 1900);
   setTimeout(measureSay, 3200);
-  requestAnimationFrame(frame);
+  queue();
 })();

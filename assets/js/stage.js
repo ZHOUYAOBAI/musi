@@ -1,7 +1,7 @@
 /* ============================================================
    MUSI · v4 舞台层
    首屏：追光池、两束光柱、光尘、指挥棒轨迹、点击节拍。
-   滚动与指针：台词逐字亮、卡片聚光、磁吸按钮、大字视差。
+   滚动与指针：台词逐字亮、卡片聚光、磁吸按钮。
    全部原生实现，无依赖；减少动效时一律退成静态。
    ============================================================ */
 (function () {
@@ -50,7 +50,8 @@
       var r = host.getBoundingClientRect();
       W = Math.max(1, Math.round(r.width));
       H = Math.max(1, Math.round(r.height));
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      /* 与 dive.js 的封顶对齐：发光场景不需要跟满设备像素 */
+      dpr = Math.min(1.25, window.devicePixelRatio || 1);
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -86,6 +87,7 @@
     try {
       var io = new IntersectionObserver(function (es) {
         visible = es[0].isIntersecting;
+        kick();
       }, { threshold: 0.02 });
       io.observe(host);
     } catch (e) {}
@@ -234,11 +236,22 @@
     }
 
     resize();
-    function loop(now) {
-      draw(now);
-      requestAnimationFrame(loop);
+    var rafId = 0;
+    function canRun() {
+      return visible && !document.hidden &&
+        !hero.classList.contains('dive-moving') && !hero.classList.contains('dive-under');
     }
-    requestAnimationFrame(loop);
+    function loop(now) {
+      rafId = 0;
+      if (!canRun()) return;      /* 不可见 / 已潜入 / 切走标签页：停循环，等下面的事件唤醒 */
+      draw(now);
+      rafId = requestAnimationFrame(loop);
+    }
+    function kick() { if (!rafId && canRun()) rafId = requestAnimationFrame(loop); }
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    document.addEventListener('visibilitychange', kick);
+    kick();
   }
 
   /* ---------------------------------------------------------
@@ -270,42 +283,7 @@
   }
 
   /* ---------------------------------------------------------
-     3 · 首屏大字：四枚字母跟着鼠标错开深度
-     --------------------------------------------------------- */
-  function initHeroParallax(hero) {
-    if (!fine || reduce) return;
-    var masks = hero.querySelectorAll('.hero-mark .mask');
-    if (!masks.length) return;
-    var depths = [0.35, 0.7, 1.05, 1.4];
-    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    function loop() {
-      raf = 0;
-      cx += (tx - cx) * 0.09;
-      cy += (ty - cy) * 0.09;
-      for (var i = 0; i < masks.length; i++) {
-        var d = depths[i] || 1;
-        masks[i].style.transform =
-          'translate3d(' + (cx * d).toFixed(2) + 'px,' + (cy * d * 0.7).toFixed(2) + 'px,0)';
-      }
-      if (Math.abs(tx - cx) > 0.04 || Math.abs(ty - cy) > 0.04) raf = requestAnimationFrame(loop);
-    }
-    var phost = hero.querySelector('.hero-pin') || hero;
-    hero.addEventListener('pointermove', function (e) {
-      if (diveScrolled()) return;
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      var r = phost.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width - 0.5) * 2 * -16;
-      ty = ((e.clientY - r.top) / r.height - 0.5) * 2 * -10;
-      if (!raf) raf = requestAnimationFrame(loop);
-    }, { passive: true });
-    hero.addEventListener('pointerleave', function () {
-      tx = 0; ty = 0;
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
-  }
-
-  /* ---------------------------------------------------------
-     4 · 磁吸按钮
+     3 · 磁吸按钮
      --------------------------------------------------------- */
   function initMagnetic() {
     if (!fine || reduce) return;
@@ -459,7 +437,9 @@
           if (!el.classList || !el.classList.contains('is-hit')) return;
           var cx = parseFloat(el.getAttribute('cx') || '0');
           var vb = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 760;
-          line.style.left = (cx / vb * 100).toFixed(2) + '%';
+          /* 只写 transform 的位移量，让谱线走合成层；宽度变了下一拍自动重算 */
+          var fw = frame.clientWidth || 0;
+          line.style.setProperty('--phx', (fw ? cx / vb * fw : 0).toFixed(1) + 'px');
           frame.classList.add('is-playing');
           clearTimeout(hideT);
           hideT = setTimeout(function () { frame.classList.remove('is-playing'); }, 420);
@@ -475,7 +455,6 @@
   var hero = document.querySelector('.hero');
   if (hero && !reduce) initStage(hero);
   initHeroSay();
-  if (hero) initHeroParallax(hero);
   initMagnetic();
   initStatement();
   initSpotlight();

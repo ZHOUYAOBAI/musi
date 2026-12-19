@@ -106,35 +106,6 @@
   /* ---------- 年份 ---------- */
   document.querySelectorAll('[data-year]').forEach((n) => { n.textContent = new Date().getFullYear(); });
 
-
-  /* ---------- 页脚滚动带：随滚动带速 ---------- */
-  const mqTrack = document.querySelector('.mq');
-  if (mqTrack) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      mqTrack.style.animation = 'none';
-    } else {
-      mqTrack.style.animation = 'none';
-      let x = 0, boost = 0, half = 0, lastY = window.scrollY;
-      const measure = () => { half = mqTrack.scrollWidth / 2; };
-      measure();
-      window.addEventListener('resize', measure);
-      window.addEventListener('load', measure);
-      const loop = () => {
-        requestAnimationFrame(loop);
-        const y = window.scrollY;
-        const d = Math.abs(y - lastY);
-        lastY = y;
-        boost += (Math.min(d, 80) * 0.14 - boost) * 0.1;
-        x -= 0.55 + boost;
-        if (half && x <= -half) x += half;
-        mqTrack.style.transform = 'translateX(' + x.toFixed(2) + 'px)';
-      };
-      if (half) requestAnimationFrame(loop);
-      else window.addEventListener('load', () => { measure(); requestAnimationFrame(loop); });
-    }
-  }
-
   /* ---------- 把一句话排成谱 ---------- */
   const labInput = document.querySelector('[data-score-input]');
   const labSvg = document.querySelector('[data-score-svg]');

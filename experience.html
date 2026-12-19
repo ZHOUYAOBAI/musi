@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>水银谱号 · MUSI 音乐工作站</title>
+<meta name="description" content="MUSI 沉浸体验 001：一口实时渲染的水银谱号。按住拖一下，散成一场音符雨；松手，它自己回来。">
+<meta name="theme-color" content="#0C2B26">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/v6.css">
+</head>
+<body>
+
+<div class="exp" id="exp">
+  <canvas class="exp-canvas" id="clefCanvas" aria-hidden="true"></canvas>
+  <div class="exp-grain" aria-hidden="true"></div>
+
+  <header class="exp-nav">
+    <a class="exp-brand" href="index.html" aria-label="MUSI 音乐工作站">
+      <img src="assets/img/logo-word-bone.svg" alt="MUSI" width="63" height="18">
+      <span>音乐工作站</span>
+    </a>
+    <a class="exp-back" href="index.html"><i>←</i>回首页</a>
+  </header>
+
+  <main class="exp-main">
+    <div class="exp-copy">
+      <p class="exp-eyebrow">沉浸体验 · 001</p>
+      <h1 class="exp-title"><span>水银</span><span>谱号</span></h1>
+      <p class="exp-sub">按住它，拖一下——<br>一个谱号散成一场音符雨；松手，它自己回来。</p>
+    </div>
+    <div class="exp-stage" id="expStage" aria-hidden="true"></div>
+  </main>
+
+  <footer class="exp-foot">
+    <p class="exp-hint" id="expHint"><i></i><span>按住拖动 · 散成音符雨</span></p>
+    <p class="exp-meta"><b>MUSI 音乐工作站</b> / 实时渲染</p>
+  </footer>
+</div>
+
+<script src="assets/js/clef.js"></script>
+</body>
+</html>

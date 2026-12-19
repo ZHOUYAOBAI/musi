@@ -4,8 +4,6 @@
    只在 v3 之上加质感，不改版式、不改用色、不改文案。
    ============================================================ */
 
-:root{--ease-stage:cubic-bezier(.16,1,.3,1)}
-
 /* ---------- 1 · 胶片颗粒：整页一层很轻的噪点，深底不脏、浅纸不灰 ----------
    原先是 200% 大小的 SVG feTurbulence + mix-blend-mode:soft-light；
    画布一动，整屏每帧都要重新做一次柔光混合，滚动就掉帧。
@@ -42,15 +40,15 @@ body.dark-hero .hero::after{        /* 顶部压暗、底部收边的舞台暗�
 }
 body.dark-hero .hero-in{z-index:2}
 
-/* 大字每一枚跟着鼠标走不同深度（stage.js 写 transform） */
-body.dark-hero .hero-mark .hero-logo{will-change:transform}
+/* 大字随音量轻轻呼吸（field2.js 写 .word 的 scaleY） */
+body.dark-hero .hero-mark .word{will-change:transform}
 
 /* 标语逐字落定（stage.js 拆字后加 .hs-ready） */
 @media (prefers-reduced-motion:no-preference){
   .js .hero-say.hs-ready{animation:none;opacity:1}
   .hero-say.hs-ready .hs{
     display:inline-block;white-space:pre;opacity:0;transform:translateY(.55em) rotate(2deg);
-    animation:hsUp .95s var(--ease-stage) forwards;
+    animation:hsUp .95s var(--ease-out) forwards;
     animation-delay:calc(.5s + var(--i,0) * 44ms);
   }
 }
@@ -60,41 +58,50 @@ body.dark-hero .hero-mark .hero-logo{will-change:transform}
 }
 
 /* ---------- 3 · 按钮：磁吸 + 光扫 + 箭头出鞘 ---------- */
-.btn,.nav-cta{position:relative;overflow:hidden;isolation:isolate;will-change:transform}
+.btn,.nav-cta{position:relative;overflow:hidden;isolation:isolate}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover,.nav-cta:hover{will-change:transform}
+}
 .btn::before,.nav-cta::before{
   content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;
   background:linear-gradient(105deg,transparent 28%,rgba(244,242,234,.2) 50%,transparent 72%);
-  transform:translateX(-130%);transition:transform .8s var(--ease-stage);
+  transform:translateX(-130%);transition:transform .5s var(--ease-out);
 }
-.btn:hover::before,.nav-cta:hover::before{transform:translateX(130%)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover::before,.nav-cta:hover::before{transform:translateX(130%)}
+}
 .btn-line::before{background:linear-gradient(105deg,transparent 28%,rgba(178,58,38,.2) 50%,transparent 72%)}
 body.dark-hero .hero .btn::before{background:linear-gradient(105deg,transparent 28%,rgba(12,43,38,.14) 50%,transparent 72%)}
 .field-wine .btn-line::before{background:linear-gradient(105deg,transparent 28%,rgba(244,242,234,.22) 50%,transparent 72%)}
 body.dark-hero .nav:not(.is-solid) .nav-cta::before{background:linear-gradient(105deg,transparent 28%,rgba(244,242,234,.24) 50%,transparent 72%)}
 
 /* 磁吸由 stage.js 写 --tx/--ty */
-.btn,.nav-cta{transition:transform .34s var(--ease-stage),background .22s,border-color .22s,color .22s}
+.btn,.nav-cta{transition:transform .18s var(--ease-out),background .22s,border-color .22s,color .22s}
 .btn{transform:translate3d(var(--tx,0px),var(--ty,0px),0)}
 .nav-cta{transform:translate3d(var(--tx,0px),var(--ty,0px),0)}
 .btn:active{transform:translate3d(var(--tx,0px),var(--ty,0px),0) scale(.97)}
 .nav-cta:active{transform:translate3d(var(--tx,0px),var(--ty,0px),0) scale(.97)}
-.btn .ar{display:inline-block;transition:transform .45s var(--ease-stage)}
-.btn:hover .ar{transform:translateX(7px)}
+.btn .ar{display:inline-block;transition:transform .18s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover .ar{transform:translateX(7px)}
+}
 
 /* ---------- 4 · 导航：文字上滚换色 ---------- */
 .nav-links a .nl{position:relative;display:inline-block;overflow:hidden;vertical-align:top;height:1.55em;line-height:1.55em}
-.nav-links a .nl i{display:block;font-style:normal;transition:transform .5s var(--ease-stage)}
+.nav-links a .nl i{display:block;font-style:normal;transition:transform .24s var(--ease-out)}
 .nav-links a .nl i+i{position:absolute;left:0;top:100%;color:var(--copper)}
 body.dark-hero .nav:not(.is-solid) .nav-links a .nl i+i{color:var(--copper-2)}
-.nav-links a:hover .nl i{transform:translateY(-100%)}
-@media (hover:none){.nav-links a .nl i+i{display:none}.nav-links a:hover .nl i{transform:none}}
+@media (hover:hover) and (pointer:fine){
+  .nav-links a:hover .nl i{transform:translateY(-100%)}
+}
+@media (hover:none){.nav-links a .nl i+i{display:none}}
 
 /* ---------- 5 · 卡片聚光：跟着指针走的一团光 + 顶线长出来 ---------- */
 .sp{position:relative;isolation:isolate}
 .sp::after{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
   background:radial-gradient(circle closest-side at var(--px,50%) var(--py,50%),var(--sp-c,rgba(178,58,38,.13)),transparent 100%);
-  opacity:0;transition:opacity .45s ease;
+  opacity:0;transition:opacity .3s ease;
 }
 .sp:hover::after{opacity:1}
 .field-wine .sp::after,.foot .sp::after{--sp-c:rgba(244,242,234,.1)}
@@ -103,24 +110,26 @@ body.dark-hero .nav:not(.is-solid) .nav-links a .nl i+i{color:var(--copper-2)}
 .how-c::before{
   content:"";position:absolute;left:0;top:-1px;width:100%;height:1px;z-index:1;
   background:var(--copper);transform:scaleX(0);transform-origin:0 50%;
-  transition:transform .8s var(--ease-stage);
+  transition:transform .4s var(--ease-out);
 }
 .field-wine .how-c::before{background:var(--copper-2)}
-.how-c:hover::before,.how-c.is-hot::before{transform:scaleX(1)}
 @media (hover:hover) and (pointer:fine){
+  .how-c:hover::before{transform:scaleX(1)}
   .how-c{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
-    transition:transform .6s var(--ease-stage)}
+    transition:transform .18s var(--ease-out)}
 }
 
 /* 七件事：悬停时编号拉出一道渐强短线 */
 .svc-row .no{position:relative;display:inline-block}
 .svc-row .no::after{
   content:"";position:absolute;left:0;bottom:-4px;height:1px;width:100%;background:currentColor;
-  transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease-stage);
+  transform:scaleX(0);transform-origin:0 50%;transition:transform .24s var(--ease-out);
 }
-.svc-row:hover .no::after{transform:scaleX(1)}
-.svc-row .t{transition:color .35s,transform .45s var(--ease-stage)}
-.svc-row:hover .t{transform:translateX(10px)}
+.svc-row .t{transition:color .35s,transform .24s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .svc-row:hover .no::after{transform:scaleX(1)}
+  .svc-row:hover .t{transform:translateX(10px)}
+}
 
 /* ---------- 6 · 声明段：台词逐字亮起（stage.js 加 .lit 与 .is-on） ---------- */
 .statement.lit .c{opacity:.2;transition:opacity .38s ease}
@@ -149,39 +158,44 @@ body.dark-hero .nav:not(.is-solid) .nav-links a .nl i+i{color:var(--copper-2)}
 .body a,.lead a,.bio-cols a,.svc-detail-body a,.contact-side a{
   background-image:linear-gradient(currentColor,currentColor);
   background-repeat:no-repeat;background-position:0 100%;background-size:0% 1px;
-  transition:background-size .5s var(--ease-stage);
+  transition:background-size .22s var(--ease-out);
   padding-bottom:1px;
 }
 .body a:hover,.lead a:hover,.bio-cols a:hover,.svc-detail-body a:hover,.contact-side a:hover{background-size:100% 1px}
 
-/* ---------- 9 · 常问：展开时答案淡入，标题悬停偏朱砂 ---------- */
+/* ---------- 9 · 常问：标题悬停偏朱砂；展开只走 .faq-a 的 grid-rows 一条 ---------- */
 .faq-item[open] .faq-q{color:var(--wine)}
 .faq-q{transition:color .3s}
 .faq-q:hover{color:var(--copper)}
-@media (prefers-reduced-motion:no-preference){
-  .faq-item[open] .faq-a>div{animation:faqIn .5s var(--ease-stage)}
-}
-@keyframes faqIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
-/* ---------- 10 · 排谱工具：试听时一根谱线跟着音符走 ---------- */
+/* ---------- 9.5 · 项目说明生成：结果块不瞬移，8px 上浮淡入（压过父级 data-reveal 的整块 rise） ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js .brief-out.is-on{animation:briefIn .24s var(--ease-out) both}
+}
+@keyframes briefIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- 10 · 排谱工具：试听时一根谱线跟着音符走（stage.js 写 --phx，不动 left） ---------- */
 .score-frame{position:relative}
 .score-playhead{
   position:absolute;top:8%;bottom:8%;left:0;width:1.5px;pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(217,96,74,.9) 18%,rgba(217,96,74,.9) 82%,transparent);
   box-shadow:0 0 14px rgba(217,96,74,.55);
-  opacity:0;transform:translateX(-50%);transition:left .16s linear,opacity .25s ease;
+  opacity:0;transform:translateX(calc(var(--phx,0px) - .75px));
+  transition:transform .16s linear,opacity .25s ease;
 }
 .score-frame.is-playing .score-playhead{opacity:1}
 
-/* ---------- 11 · 页脚：MUSI 大字悬停时拉宽一点字距，像谢幕灯亮 ---------- */
-.foot-brand .lockup{transition:transform .7s var(--ease-stage)}
-.foot-brand .lockup:hover{transform:translateY(-3px)}
+/* ---------- 11 · 页脚：MUSI 大字悬停时抬一下，像谢幕灯亮 ---------- */
+.foot-brand .lockup{transition:transform .25s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .foot-brand .lockup:hover{transform:translateY(-3px)}
+}
 
 /* ---------- 12 · 幕布：换页时中间压一条渐强线，先长出来再退场 ---------- */
 .curtain span{display:inline-flex;align-items:center;gap:18px}
 .curtain span::before,.curtain span::after{
   content:"";display:block;width:clamp(40px,6vw,90px);height:1px;background:var(--copper-2);
-  transform:scaleX(0);transition:transform .42s var(--ease-stage) .08s;opacity:.85;
+  transform:scaleX(0);transition:transform .34s var(--ease-out) .06s;opacity:.85;
 }
 .curtain span::before{transform-origin:100% 50%}
 .curtain span::after{transform-origin:0 50%}
@@ -193,6 +207,6 @@ body.dark-hero .nav:not(.is-solid) .nav-links a .nl i+i{color:var(--copper-2)}
   .how-c::before,.svc-row .no::after{transition:none}
   .btn::before,.nav-cta::before{display:none}
   .btn,.nav-cta,.how-c{transform:none!important}
-  .svc-row:hover .t{transform:none}
+  .svc-row:hover .t,.foot-brand .lockup:hover{transform:none}
   .curtain span::before,.curtain span::after{transform:none}
 }
